@@ -1,36 +1,42 @@
-const CACHE_NAME = "chatyy-pwa-v1";
+/* Chatyy service worker: keeps the site and the app usable offline. */
+const CACHE_NAME = "chatyy-site-v3";
 const ASSETS = [
-  "/chatyy/",
-  "/chatyy/index.html",
-  "/chatyy/manifest.json"
+  "./",
+  "./index.html",
+  "./app.html",
+  "./manifest.json",
+  "./vendor/supabase.js",
+  "./vendor/tus.min.js",
+  "./vendor/jszip.min.js"
 ];
 
-self.addEventListener("install", (e) => {
+self.addEventListener("install", (event) => {
   self.skipWaiting();
-  e.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS).catch(() => { }))
   );
 });
 
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))
     )
   );
-  self.clients.claim();
 });
 
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET" || e.request.url.includes("supabase.co")) return;
+self.addEventListener("fetch", (event) => {
+  const request = event.request;
+  if (request.method !== "GET") return;
+  if (request.url.includes("supabase.co") || request.url.includes("supabase.in")) return;
 
-  e.respondWith(
-    fetch(e.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone));
-        return res;
+  event.respondWith(
+    fetch(request)
+      .then((response) => {
+        const copy = response.clone();
+        caches.open(CACHE_NAME).then((cache) => cache.put(request, copy)).catch(() => { });
+        return response;
       })
-      .catch(() => caches.match(e.request))
+      .catch(() => caches.match(request).then((hit) => hit || caches.match("./index.html")))
   );
 });
