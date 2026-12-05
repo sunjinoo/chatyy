@@ -319,6 +319,8 @@ svg {
 }
 .brand-badge {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
   align-items: center;
   justify-content: space-between;
   padding: 8px 14px;
@@ -3960,8 +3962,8 @@ mark.chatyy-hit {
        Chatyy
       </span>
      </div>
+     <a class="chatyy-dl" href="./chatyy-1.2.apk" download="Chatyy-1.2.apk" id="chatyy-dl">حمّل التطبيق</a>
      <div style="display:flex;align-items:center;gap:6px">
-      <a class="chatyy-dl" href="./chatyy-1.2.apk" download="Chatyy-1.2.apk" id="chatyy-dl">حمّل التطبيق</a>
       <button class="hidden" id="install-pwa-btn">
        <svg viewbox="0 0 24 24">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
@@ -17498,7 +17500,7 @@ window.chatyyHandleBack = function () {
 /* Re-apply the selected locale after all static translation keys are registered. */
 if (typeof applyLanguage === "function") applyLanguage(prefs.lang);
   </script>
- <a id="dl-pill" href="./chatyy-1.2.apk" download style="position:fixed;top:14px;right:14px;z-index:2147483000;display:inline-flex;align-items:center;gap:6px;background:#00a884;color:#fff;padding:9px 16px;border-radius:999px;font:700 14px/1 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.28)">&#8681; حمّل التطبيق</a>
+ <a id="dl-pill" href="./chatyy-1.2.apk" download style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;background:#00a884;color:#fff;padding:9px 16px;border-radius:999px;font:700 14px/1 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.28)">&#8681; حمّل التطبيق</a>
 <script>
 (function(){
   var pill=document.getElementById('dl-pill'),app=document.getElementById('app');
