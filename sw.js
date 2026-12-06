@@ -1,5 +1,5 @@
 /* Chatyy service worker: keeps the site and the app usable offline. */
-const CACHE_NAME = "chatyy-site-v3";
+const CACHE_NAME = "chatyy-site-v5";
 const ASSETS = [
   "./",
   "./index.html",

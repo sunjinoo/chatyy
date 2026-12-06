@@ -7,6 +7,8 @@
    Chatyy
   </title>
   <link href="manifest.json" rel="manifest"/>
+  <link href="icon-192.png" rel="icon" type="image/png"/>
+  <link href="icon-192.png" rel="apple-touch-icon"/>
   <meta content="#00a884" name="theme-color"/>
   <meta content="yes" name="apple-mobile-web-app-capable"/>
   <meta content="black-translucent" name="apple-mobile-web-app-status-bar-style"/>
@@ -144,7 +146,7 @@ svg {
   width: 60px;
   height: 60px;
   border-radius: 18px;
-  background: var(--accent);
+  background: linear-gradient(135deg, #2ee0ae 0%, #00c49a 45%, #00705c 100%);
   color: #fff;
   display: flex;
   align-items: center;
@@ -826,12 +828,18 @@ svg {
 }
 /* Message Bubbles & Reactions */
 /* Composer: one attach button opens everything, WhatsApp style. */
-#composer > #emoji-btn,
 #composer > #sticker-btn,
 #composer > #camera-btn,
 #composer > #chat-more-btn {
   display: none;
 }
+/* The face button sits in the bar beside the text field and stays visible. */
+#composer > #emoji-btn {
+  display: inline-flex;
+}
+.chatyy-once-view { position: fixed; inset: 0; z-index: 320; display: flex; align-items: center; justify-content: center; background: rgba(11,20,26,.55); padding: 20px; }
+.chatyy-once-card { width: min(420px, 100%); background: var(--panel); color: var(--text); border-radius: 16px; padding: 18px; box-shadow: var(--shadow); }
+.chatyy-once-body { font-size: 15px; line-height: 1.6; margin: 10px 0 16px; white-space: pre-wrap; word-break: break-word; }
 #attach-sheet {
   position: fixed;
   inset: 0;
@@ -1645,17 +1653,39 @@ svg {
 }
 .lb-actions {
   position: fixed;
-  top: 16px;
-  right: 16px;
+  top: calc(16px + env(safe-area-inset-top));
+  right: calc(16px + env(safe-area-inset-right));
+  left: auto;
   display: flex;
   gap: 10px;
+  align-items: center;
 }
+/* One rule for both kinds of button so the icon is optically centred:
+   the download control is an <a>, the close is a <button>, and only the
+   button was getting the global inline-flex centring. */
 .lb-btn {
   background: rgba(255,255,255,0.15);
   color: #fff;
   width: 42px;
   height: 42px;
+  min-width: 42px;
   border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  line-height: 1;
+  box-sizing: border-box;
+  flex: none;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.lb-btn svg {
+  width: 20px;
+  height: 20px;
+  display: block;
+  margin: 0;
 }
 #drop-zone {
   position: absolute;
@@ -3875,7 +3905,171 @@ mark.chatyy-hit {
   #composer > .icon { width: 34px; height: 34px; flex: none; }
   #composer #txt { padding: 8px 10px; font-size: 14px; }
 }
-  </style>
+  /* Chatyy media 1.3 additions */
+.chatyy-confirm-box {
+  max-width: 340px;
+}
+.chatyy-confirm-box h3 {
+  font-size: 16px;
+  margin: 0 0 8px;
+}
+.chatyy-confirm-box p {
+  font-size: 13.5px;
+  color: var(--muted);
+  margin: 0 0 14px;
+  line-height: 1.6;
+}
+.chatyy-vo-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px dashed var(--line);
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.chatyy-vo-tile.opened, .chatyy-vo-tile:disabled {
+  cursor: default;
+  opacity: .72;
+}
+.chatyy-vo-tile .vo-hint {
+  font-size: 11px;
+  color: var(--muted);
+}
+.chatyy-viewonce-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px auto 0;
+  padding: 7px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.chatyy-viewonce-toggle.on {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.chatyy-viewonce-toggle .vo-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--line);
+}
+.chatyy-viewonce-toggle.on .vo-dot {
+  background: var(--accent);
+}
+#msgs img.chatyy-img-failed {
+  min-height: 110px;
+  width: 220px;
+  max-width: 100%;
+  background: repeating-linear-gradient(45deg, var(--panel), var(--panel) 8px, var(--bg) 8px, var(--bg) 16px);
+}
+.chatyy-img-note {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin: 4px 0 2px;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.chatyy-img-note .note-retry { cursor: pointer; }
+.chatyy-img-note .note-url {
+  display: block;
+  margin-top: 2px;
+  font: 10px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+  direction: ltr;
+  text-align: left;
+  word-break: break-all;
+  color: var(--muted);
+  opacity: 0.9;
+  user-select: text;
+  -webkit-user-select: text;
+  text-decoration: none;
+  cursor: pointer;
+}
+.chatyy-img-note .note-details {
+  margin-inline-start: 8px;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.chatyy-diag {
+  position: fixed; inset: 0; z-index: 300;
+  display: flex; align-items: center; justify-content: center;
+  background: rgba(11, 20, 26, 0.5); padding: 18px;
+}
+.chatyy-diag-box {
+  width: min(420px, 100%); background: var(--panel); color: var(--text);
+  border-radius: 14px; padding: 16px; box-shadow: var(--shadow);
+  display: flex; flex-direction: column; gap: 10px;
+}
+.chatyy-diag-title { font-weight: 700; font-size: 15px; }
+.chatyy-diag-pre {
+  margin: 0; padding: 10px; border-radius: 10px; background: var(--bg);
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace;
+  white-space: pre-wrap; word-break: break-word; direction: ltr; text-align: left;
+}
+.chatyy-diag-actions { display: flex; gap: 8px; justify-content: flex-end; }
+/* --- 1.3: controls are drawn UI, never emoji standing in for a button --- */
+[data-ico] { display: inline-flex; align-items: center; justify-content: center; }
+.attach-ico { display: inline-flex; align-items: center; justify-content: center; }
+.attach-ico svg { width: 26px; height: 26px; }
+.attach-item { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; }
+#chat-more-panel button { display: flex; align-items: center; gap: 9px; }
+#chat-more-panel button svg { width: 18px; height: 18px; }
+.studio-tab { display: inline-flex; align-items: center; justify-content: center; gap: 7px; }
+.studio-tab svg { width: 18px; height: 18px; }
+#sticker-import-btn, #sticker-maker-open, #sticker-new-pack, #sticker-rename-pack,
+#sticker-delete-pack, #blocked-manage-open, #admin-tools-open {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+}
+#sticker-new-pack svg, #sticker-rename-pack svg, #sticker-delete-pack svg,
+#sticker-import-btn svg, #sticker-maker-open svg,
+#blocked-manage-open svg, #admin-tools-open svg { width: 16px; height: 16px; }
+.owner-chip .oc-ico { display: inline-flex; align-items: center; }
+.chatyy-vo-tile .vo-ico{display:inline-flex}
+.chatyy-vo-tile .vo-ico svg{width:22px;height:22px}
+.owner-chip .oc-ico svg { width: 12px; height: 12px; }
+#chat-context-menu button .ctx-ico { display: inline-flex; align-items: center; justify-content: center; }
+#chat-context-menu button .ctx-ico svg { width: 17px; height: 17px; }
+#chatyy-dl { display: none !important; }
+#install-pwa-btn { display: none !important; }
+#dl-sheet {
+  position: fixed; inset: 0; z-index: 2147483001;
+  display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(11, 20, 26, 0.45);
+}
+#dl-sheet.hidden { display: none; }
+.dl-sheet-card {
+  width: min(440px, 100%); background: var(--panel); color: var(--text);
+  border-radius: 18px 18px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+}
+.dl-sheet-title { font-weight: 700; font-size: 16px; padding: 0 4px 2px; }
+.dl-sheet-item {
+  display: flex; align-items: center; gap: 12px; width: 100%;
+  padding: 13px 12px; border: 1px solid var(--line, rgba(134,150,160,.25));
+  border-radius: 14px; background: var(--bg); color: var(--text);
+  text-align: start; font: inherit; cursor: pointer; text-decoration: none;
+}
+.dl-sheet-item svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
+.dl-sheet-txt { display: flex; flex-direction: column; gap: 3px; }
+.dl-sheet-txt b { font-size: 14.5px; }
+.dl-sheet-txt small { font-size: 11.5px; color: var(--muted); }
+.dl-sheet-cancel {
+  border: 0; background: transparent; color: var(--muted);
+  font: 700 14px/1 inherit; padding: 12px; cursor: pointer;
+}
+</style>
  </head>
  <body>
   <div class="hidden" id="toast">
@@ -3946,7 +4140,7 @@ mark.chatyy-hit {
     </div>
    </div>
    <div class="chatyy-credit">© Mohamed.A.F</div>
-   <div class="chatyy-version">Chatyy 1.2</div>
+   <div class="chatyy-version">Chatyy 1.3.7</div>
   </div>
   <!-- Main App -->
   <div class="hidden" id="app">
@@ -3962,7 +4156,7 @@ mark.chatyy-hit {
        Chatyy
       </span>
      </div>
-     <a class="chatyy-dl" href="./chatyy-1.2.apk" download="Chatyy-1.2.apk" id="chatyy-dl">حمّل التطبيق</a>
+     <a class="chatyy-dl" href="./chatyy-1.3.7.apk" download="Chatyy-1.3.1.apk" id="chatyy-dl">حمّل التطبيق</a>
      <div style="display:flex;align-items:center;gap:6px">
       <button class="hidden" id="install-pwa-btn">
        <svg viewbox="0 0 24 24">
@@ -4117,11 +4311,11 @@ mark.chatyy-hit {
        <label data-i18n="privacyManagementLabel">
         الخصوصية والإدارة
        </label>
-       <button class="btn alt" data-i18n="blockedAccountsButton" id="blocked-manage-open" type="button">
-        🚫 الحسابات المحظورة
+       <button class="btn alt" id="blocked-manage-open" type="button">
+        <span data-ico="block"></span><span data-i18n="blockedAccountsButton">الحسابات المحظورة</span>
        </button>
-       <button class="btn alt hidden" data-i18n="adminToolsButton" id="admin-tools-open" type="button">
-        🛡️ لوحة الإدارة
+       <button class="btn alt hidden" id="admin-tools-open" type="button">
+        <span data-ico="shield"></span><span data-i18n="adminToolsButton">لوحة الإدارة</span>
        </button>
        <small class="profile-field-help" data-i18n="moderationHelp">
         يمكنك إدارة الحظر ورفع الحظر. أدوات الإدارة متاحة للحسابات المصرّح بها فقط.
@@ -4220,7 +4414,7 @@ mark.chatyy-hit {
       <div class="name" id="mename" style="direction:ltr;text-align:start">
       </div>
       <div class="hidden owner-chip" id="mename-owner">
-       👑 مالك التطبيق
+       <span class="oc-ico" data-ico="crown"></span> مالك التطبيق
       </div>
       <div class="status" id="mebio">
       </div>
@@ -4274,7 +4468,7 @@ mark.chatyy-hit {
     </div>
     <div id="list">
     </div>
-    <div class="chatyy-side-credit">© Mohamed.A.F · Chatyy 1.2</div>
+    <div class="chatyy-side-credit">© Mohamed.A.F · Chatyy 1.3.7</div>
    </aside>
    <main id="chat">
     <div class="hidden" data-i18n="dropZone" id="drop-zone">
@@ -4314,7 +4508,7 @@ mark.chatyy-hit {
        <div class="name" id="oname" style="direction:ltr;text-align:start">
        </div>
        <div class="hidden owner-chip" id="oname-owner">
-        👑 مالك التطبيق
+        <span class="oc-ico" data-ico="crown"></span> مالك التطبيق
        </div>
        <div class="status" id="ostatus">
        </div>
@@ -4419,18 +4613,6 @@ mark.chatyy-hit {
      </button>
      <!-- Composer -->
      <div id="composer">
-      <button class="icon" data-i18n-title="emojiPicker" id="emoji-btn" title="Emoji">
-       <svg viewbox="0 0 24 24">
-        <circle cx="12" cy="12" r="10">
-        </circle>
-        <path d="M8 14s1.5 2 4 2 4-2 4-2">
-        </path>
-        <line x1="9" x2="9.01" y1="9" y2="9">
-        </line>
-        <line x1="15" x2="15.01" y1="9" y2="9">
-        </line>
-       </svg>
-      </button>
       <button aria-label="ملصقات وGIF" class="icon" data-i18n-aria="stickersAndGifs" data-i18n-title="stickersAndGifs" id="sticker-btn" title="ملصقات وGIF">
        <svg viewbox="0 0 24 24">
         <path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7">
@@ -4450,17 +4632,17 @@ mark.chatyy-hit {
        </svg>
       </button>
       <button aria-label="المزيد من المرفقات" class="icon" data-i18n-aria="moreAttachments" data-i18n-title="moreAttachments" id="chat-more-btn" title="المزيد من المرفقات" type="button">
-       ＋
+       <span data-ico="plus"></span>
       </button>
       <div aria-label="مرفقات إضافية" class="hidden" id="chat-more-panel" role="menu">
-       <button data-i18n="sendAnyFile" id="chat-document-trigger" role="menuitem" type="button">
-        📄 إرسال أي نوع من الملفات
+       <button id="chat-document-trigger" role="menuitem" type="button">
+        <span data-ico="file"></span><span data-i18n="sendAnyFile">إرسال أي نوع من الملفات</span>
        </button>
-       <button data-i18n="sendVideo" id="chat-video-trigger" role="menuitem" type="button">
-        🎬 إرسال فيديو
+       <button id="chat-video-trigger" role="menuitem" type="button">
+        <span data-ico="video"></span><span data-i18n="sendVideo">إرسال فيديو</span>
        </button>
-       <button data-i18n="shareLocation" id="chat-location-trigger" role="menuitem" type="button">
-        📍 مشاركة موقعي
+       <button id="chat-location-trigger" role="menuitem" type="button">
+        <span data-ico="location"></span><span data-i18n="shareLocation">مشاركة موقعي</span>
        </button>
       </div>
       <input class="hidden" id="chat-document-file" multiple="" type="file"/>
@@ -4487,6 +4669,18 @@ mark.chatyy-hit {
         إلغاء
        </button>
       </div>
+      <button class="icon" data-i18n-title="emojiPicker" id="emoji-btn" title="Emoji">
+       <svg viewbox="0 0 24 24">
+        <circle cx="12" cy="12" r="10">
+        </circle>
+        <path d="M8 14s1.5 2 4 2 4-2 4-2">
+        </path>
+        <line x1="9" x2="9.01" y1="9" y2="9">
+        </line>
+        <line x1="15" x2="15.01" y1="9" y2="9">
+        </line>
+       </svg>
+      </button>
       <input autocomplete="off" data-i18n-ph="msgPlaceholder" id="txt" placeholder="اكتب رسالة أو الصق صورة..."/>
       <button class="icon" id="mic" style="touch-action:none">
        <svg viewbox="0 0 24 24">
@@ -4515,25 +4709,25 @@ mark.chatyy-hit {
        </div>
        <div class="attach-grid">
         <button class="attach-item" data-attach="camera" type="button">
-         <span class="attach-ico">📷</span><span class="attach-lbl">كاميرا</span>
+         <span class="attach-ico" data-ico="camera"></span><span class="attach-lbl">كاميرا</span>
         </button>
         <button class="attach-item" data-attach="photos" type="button">
-         <span class="attach-ico">🖼️</span><span class="attach-lbl">صور وفيديو</span>
+         <span class="attach-ico" data-ico="photos"></span><span class="attach-lbl">صور وفيديو</span>
         </button>
         <button class="attach-item" data-attach="file" type="button">
-         <span class="attach-ico">📄</span><span class="attach-lbl">ملف</span>
+         <span class="attach-ico" data-ico="file"></span><span class="attach-lbl">ملف</span>
         </button>
         <button class="attach-item" data-attach="video" type="button">
-         <span class="attach-ico">🎬</span><span class="attach-lbl">فيديو</span>
+         <span class="attach-ico" data-ico="video"></span><span class="attach-lbl">فيديو</span>
         </button>
         <button class="attach-item" data-attach="location" type="button">
-         <span class="attach-ico">📍</span><span class="attach-lbl">الموقع</span>
+         <span class="attach-ico" data-ico="location"></span><span class="attach-lbl">الموقع</span>
         </button>
         <button class="attach-item" data-attach="emoji" type="button">
-         <span class="attach-ico">😊</span><span class="attach-lbl">إيموجي</span>
+         <span class="attach-ico" data-ico="emoji"></span><span class="attach-lbl">إيموجي</span>
         </button>
         <button class="attach-item" data-attach="sticker" type="button">
-         <span class="attach-ico">🎨</span><span class="attach-lbl">ملصقات</span>
+         <span class="attach-ico" data-ico="sticker"></span><span class="attach-lbl">ملصقات</span>
         </button>
        </div>
       </div>
@@ -4556,17 +4750,17 @@ mark.chatyy-hit {
      </button>
     </div>
     <div class="studio-tabs">
-     <button class="studio-tab active" data-i18n="stickersTab" id="sticker-tab">
-      ✨ الملصقات
+     <button class="studio-tab active" id="sticker-tab">
+      <span data-ico="sparkles"></span><span data-i18n="stickersTab">الملصقات</span>
      </button>
-     <button class="studio-tab" data-i18n="gifsTab" id="gif-tab">
-      🎞️ GIF
+     <button class="studio-tab" id="gif-tab">
+      <span data-ico="film"></span><span data-i18n="gifsTab">GIF</span>
      </button>
     </div>
     <div id="sticker-panel">
      <div class="sticker-toolbar">
-      <button class="btn" data-i18n="importWhatsAppStickers" id="sticker-import-btn" type="button">
-       ＋ استيراد ملصقات واتساب
+      <button class="btn" id="sticker-import-btn" type="button">
+       <span data-ico="plus"></span><span data-i18n="importWhatsAppStickers">استيراد ملصقات واتساب</span>
       </button>
       <button class="btn alt" data-i18n="exportStickerPack" id="sticker-export-btn" type="button">
        تصدير الحزمة
@@ -4584,8 +4778,8 @@ mark.chatyy-hit {
         </svg>
         <input autocomplete="off" data-i18n-aria="stickerSearchAria" data-i18n-ph="stickerSearchPlaceholder" id="sticker-catalog-search" placeholder="ابحث عن ملصق أو ميم..." type="search"/>
        </div>
-       <button class="sticker-maker-launch" data-i18n="stickerMakerOpen" id="sticker-maker-open" type="button">
-        ✂️ صانع الملصقات
+       <button class="sticker-maker-launch" id="sticker-maker-open" type="button">
+        <span data-ico="scissors"></span><span data-i18n="stickerMakerOpen">صانع الملصقات</span>
        </button>
       </div>
       <div aria-label="تصنيفات الملصقات" class="sticker-category-strip" data-i18n-aria="stickerCategories" id="sticker-category-strip">
@@ -4602,14 +4796,14 @@ mark.chatyy-hit {
      <div class="sticker-pack-tabs" id="sticker-pack-tabs">
      </div>
      <div class="sticker-pack-manager">
-      <button data-i18n="newStickerPack" id="sticker-new-pack" type="button">
-       ＋ حزمة جديدة
+      <button id="sticker-new-pack" type="button">
+       <span data-ico="plus"></span><span data-i18n="newStickerPack">حزمة جديدة</span>
       </button>
-      <button data-i18n="renameStickerPack" id="sticker-rename-pack" type="button">
-       ✏️ إعادة تسمية
+      <button id="sticker-rename-pack" type="button">
+       <span data-ico="edit"></span><span data-i18n="renameStickerPack">إعادة تسمية</span>
       </button>
-      <button data-i18n="deleteStickerPack" id="sticker-delete-pack" type="button">
-       🗑️ حذف الحزمة
+      <button id="sticker-delete-pack" type="button">
+       <span data-ico="trash"></span><span data-i18n="deleteStickerPack">حذف الحزمة</span>
       </button>
      </div>
      <div id="sticker-grid">
@@ -4632,8 +4826,8 @@ mark.chatyy-hit {
         GIPHY
        </strong>
       </span>
-      <button class="gif-key-toggle" data-i18n="gifKeySettings" id="gif-key-open" type="button">
-       ⚙️ إعداد المفتاح
+      <button class="gif-key-toggle" id="gif-key-open" type="button">
+       <span data-ico="gear"></span><span data-i18n="gifKeySettings">إعداد المفتاح</span>
       </button>
      </div>
      <div class="gif-key-panel hidden" id="gif-key-panel">
@@ -4655,7 +4849,7 @@ mark.chatyy-hit {
      </div>
      <div aria-label="تصنيفات GIF" class="gif-category-tabs" data-i18n-aria="gifCategories" id="gif-category-tabs">
       <button class="gif-category active" data-gif-mode="trending" data-i18n="gifTrending" type="button">
-       🔥 الشائع
+       الشائع
       </button>
       <button class="gif-category" data-gif-query="reaction" data-i18n="gifReactions" type="button">
        👍 ردود فعل
@@ -4730,11 +4924,11 @@ mark.chatyy-hit {
       اصنع ملصق من صورة أو ميم نصّي، أضف حدودًا بيضاء واكتب عليه وارسم، ثم احفظه في حزمة أو أرسله.
      </p>
      <div class="sticker-tool-row">
-      <button class="sticker-tool-btn" data-i18n="chooseImage" id="sticker-maker-image" type="button">
-       🖼️ اختيار صورة
+      <button class="sticker-tool-btn" id="sticker-maker-image" type="button">
+       <span data-ico="photos"></span><span data-i18n="chooseImage">اختيار صورة</span>
       </button>
       <button class="sticker-tool-btn" data-i18n="cameraLabel" id="sticker-maker-camera" type="button">
-       📷 الكاميرا
+       الكاميرا
       </button>
       <button class="sticker-tool-btn" data-i18n="clearAll" id="sticker-maker-clear" type="button">
        مسح الكل
@@ -4837,8 +5031,8 @@ mark.chatyy-hit {
        <input id="sticker-maker-bg-tolerance" max="100" min="12" type="range" value="38"/>
       </div>
       <div class="sticker-tool-row">
-       <button class="sticker-tool-btn" data-i18n="removeBackground" id="sticker-maker-remove-bg" type="button">
-        🪄 إزالة الخلفية
+       <button class="sticker-tool-btn" id="sticker-maker-remove-bg" type="button">
+        <span data-ico="wand"></span><span data-i18n="removeBackground">إزالة الخلفية</span>
        </button>
        <button class="sticker-tool-btn" data-i18n="restoreImage" id="sticker-maker-reset-bg" type="button">
         استعادة الصورة
@@ -4850,11 +5044,11 @@ mark.chatyy-hit {
        الرسم والإضافات
       </summary>
       <div class="sticker-tool-row">
-       <button class="sticker-tool-btn" data-i18n="enableDrawing" id="sticker-maker-draw" type="button">
-        ✏️ تشغيل الرسم
+       <button class="sticker-tool-btn" id="sticker-maker-draw" type="button">
+        <span data-ico="edit"></span><span class="lbl" data-i18n="enableDrawing">تشغيل الرسم</span>
        </button>
-       <button class="sticker-tool-btn" data-i18n="undoButton" id="sticker-maker-undo" type="button">
-        ↶ تراجع
+       <button class="sticker-tool-btn" id="sticker-maker-undo" type="button">
+        <span data-ico="undo"></span><span data-i18n="undoButton">تراجع</span>
        </button>
       </div>
       <div class="field">
@@ -5110,6 +5304,13 @@ mark.chatyy-hit {
   <div class="modal-overlay hidden" id="modal">
    <div class="modal-box">
     <img alt="Preview" id="prev"/>
+    <button aria-pressed="false" class="chatyy-viewonce-toggle" id="chatyy-viewonce-toggle" type="button">
+     <span class="vo-dot">
+     </span>
+     <span class="vo-label">
+      عرض لمرة واحدة
+     </span>
+    </button>
     <div class="row">
      <button class="btn" data-i18n="sendImgBtn" id="psend">
       إرسال الصورة
@@ -5386,12 +5587,12 @@ const I18N = {
     gifSearchPlaceholder: "ابحث عن GIF من GIPHY...",
     gifSearchAria: "البحث عن GIF",
     searchButton: "بحث",
-    gifKeySettings: "⚙️ إعداد المفتاح",
+    gifKeySettings: "إعداد المفتاح",
     giphyApiKeyLabel: "مفتاح GIPHY API",
     giphyApiKeyPlaceholder: "الصق API Key هنا",
     giphyKeyHelp: "أنشئ مفتاح GIPHY عامًا من لوحة المطورين واحفظه على هذا الجهاز، أو أضفه إلى إعدادات التكامل. المفتاح العام ظاهر في المتصفح.",
     openGiphyDashboard: "فتح لوحة مطوري GIPHY",
-    gifTrending: "🔥 الشائع",
+    gifTrending: "الشائع",
     gifReactions: "👍 ردود فعل",
     gifLove: "❤️ حب",
     gifMemes: "😂 ضحك وميمز",
@@ -5407,8 +5608,8 @@ const I18N = {
     gifHelp: "اضغط على أي GIF لإرساله داخل المحادثة. آخر ملفات GIF المستخدمة محفوظة في تبويب «الأخيرة» على هذا الجهاز.",
     stickerMakerTitle: "صانع الملصقات",
     stickerMakerHelp: "أنشئ ملصقًا من صورة أو ميم نصّي، وأضف حدًا أبيض أو نصًا أو رسمًا، ثم احفظه في حزمة أو أرسله.",
-    chooseImage: "🖼️ اختيار صورة",
-    cameraLabel: "📷 الكاميرا",
+    chooseImage: "اختيار صورة",
+    cameraLabel: "الكاميرا",
     clearAll: "مسح الكل",
     topTextLabel: "النص العلوي",
     topTextPlaceholder: "اكتب الميم هنا",
@@ -5426,11 +5627,11 @@ const I18N = {
     fitContain: "إظهار الصورة كاملة",
     fitCover: "ملء مساحة الملصق",
     backgroundRemovalStrength: "قوة إزالة الخلفية المتجانسة",
-    removeBackground: "🪄 إزالة الخلفية",
+    removeBackground: "إزالة الخلفية",
     restoreImage: "استعادة الصورة",
     drawingAndExtras: "الرسم والإضافات",
-    enableDrawing: "✏️ تشغيل الرسم",
-    undoButton: "↶ تراجع",
+    enableDrawing: "تشغيل الرسم",
+    undoButton: "تراجع",
     brushSizeLabel: "حجم الفرشاة",
     brushColorLabel: "لون الفرشاة",
     memeLaugh: "😂 ضحك",
@@ -5612,7 +5813,7 @@ const I18N = {
     giphyApiKeyPlaceholder: "Paste your API key here",
     giphyKeyHelp: "Create a public GIPHY key in the developer dashboard and save it on this device, or configure it in the integration settings. Public client keys are visible in the browser.",
     openGiphyDashboard: "Open GIPHY developer dashboard",
-    gifTrending: "🔥 Trending",
+    gifTrending: "Trending",
     gifReactions: "👍 Reactions",
     gifLove: "❤️ Love",
     gifMemes: "😂 Memes",
@@ -5629,7 +5830,7 @@ const I18N = {
     stickerMakerTitle: "Sticker maker",
     stickerMakerHelp: "Create a sticker from an image or text meme, add an outline, text or drawing, then save it to a pack or send it.",
     chooseImage: "🖼️ Choose image",
-    cameraLabel: "📷 Camera",
+    cameraLabel: "Camera",
     clearAll: "Clear all",
     topTextLabel: "Top text",
     topTextPlaceholder: "Enter meme text",
@@ -5831,7 +6032,7 @@ function chatyyDisplayName(profile, options = {}) {
 function chatyyOwnerChip() {
   const chip = el("span", "owner-chip");
   chip.style.direction = prefs.lang === "ar" ? "rtl" : "ltr";
-  chip.append(el("span", "oc-ico", "👑"), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
+  chip.append(chatyyCrownSpan(), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
   return chip;
 }
 
@@ -7208,7 +7409,13 @@ $("eb-close").onclick = () => {
 
 async function deleteMessage(m) {
   if (!m || m._pending) return;
-  const confirmed = window.confirm(prefs.lang === "ar" ? "هل أنت متأكد أنك تريد حذف هذه الرسالة؟ لا يمكن التراجع عن الحذف." : "Delete this message? This cannot be undone.");
+  const confirmed = await chatyyConfirm({
+    title: prefs.lang === "ar" ? "حذف الرسالة" : "Delete message",
+    text: prefs.lang === "ar" ? "هل أنت متأكد أنك تريد حذف هذه الرسالة؟ لا يمكن التراجع عن الحذف." : "Delete this message? This cannot be undone.",
+    ok: prefs.lang === "ar" ? "حذف" : "Delete",
+    cancel: prefs.lang === "ar" ? "إلغاء" : "Cancel",
+    danger: true
+  });
   if (!confirmed) return;
   const previous = { body: m.body, kind: m.kind, media_url: m.media_url };
   m.body = ">>DELETED<<";
@@ -7494,14 +7701,21 @@ function bubble(m) {
       }
     }
 
-    if (m.kind === "text") linkifyText(b, displayBody);
+    if (m.kind === "text") {
+      if (chatyyIsViewOnce(m)) b.append(chatyyViewOnceTile(m, isMe));
+      else linkifyText(b, displayBody);
+    }
     if (m.kind === "image") {
-      const i = el("img", m.body === "sticker" ? "sticker-image" : (m.body === "gif" ? "gif-image" : ""));
-      i.src = m.media_url;
-      i.loading = "lazy";
-      i.alt = m.body === "sticker" ? (prefs.lang === "ar" ? "ملصق" : "Sticker") : (m.body === "gif" ? "GIF" : "Image");
-      i.onclick = () => openLightbox(m.media_url);
-      b.append(i);
+      if (chatyyIsViewOnce(m)) {
+        b.append(chatyyViewOnceTile(m, isMe));
+      } else {
+        const i = el("img", m.body === "sticker" ? "sticker-image" : (m.body === "gif" ? "gif-image" : ""));
+        i.src = m.media_url;
+        i.loading = "lazy";
+        i.alt = m.body === "sticker" ? (prefs.lang === "ar" ? "ملصق" : "Sticker") : (m.body === "gif" ? "GIF" : "Image");
+        i.onclick = () => openLightbox(i.currentSrc || i.src);
+        b.append(i);
+      }
     }
     if (m.kind === "audio") b.append(player(m));
   }
@@ -7692,7 +7906,19 @@ $("txt").onkeydown = e => {
 function previewImageFile(f) {
   if (!f || !f.type.startsWith("image/") || !active) return;
   pendingImg = f;
-  $("prev").src = URL.createObjectURL(f);
+  const preview = $("prev");
+  const sendBtn = $("psend");
+  if (sendBtn) sendBtn.disabled = true;
+  preview.onload = () => { if (sendBtn) sendBtn.disabled = false; };
+  preview.onerror = () => {
+    if (sendBtn) sendBtn.disabled = true;
+    showToast(chatyyLooksHeic(f, f.type)
+      ? (prefs.lang === "ar"
+        ? "الصورة بصيغة HEIC والمتصفح مش قادر يحوّلها. من إعدادات الكاميرا اختار JPEG، أو حوّلها لـ JPG وجرب تاني."
+        : "This is a HEIC photo and the browser cannot convert it. Set the camera to JPEG, or convert it to JPG first.")
+      : (prefs.lang === "ar" ? "الصورة دي مش قابلة للقراءة. جرّب صورة تانية." : "This image could not be read. Try another photo."));
+  };
+  preview.src = URL.createObjectURL(f);
   $("modal").classList.remove("hidden");
 }
 
@@ -7742,7 +7968,7 @@ document.addEventListener("keydown", (e) => {
 
 /* Keep the owner chip in the chat header in sync with the open conversation. */
 (function chatyyBindOwnerChip() {
-  const label = () => (prefs.lang === "ar" ? "👑 مالك التطبيق" : "👑 APP OWNER");
+  const label = () => (prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER");
   const peerName = $("oname");
   const peerChip = $("oname-owner");
   const meName = $("mename");
@@ -7752,12 +7978,12 @@ document.addEventListener("keydown", (e) => {
       const prof = active ? profilesMap[active] : null;
       peerChip.classList.toggle("hidden", !(prof && chatyyIsOwnerProfile(prof)));
       peerChip.style.direction = prefs.lang === "ar" ? "rtl" : "ltr";
-      peerChip.replaceChildren(el("span", "oc-ico", "👑"), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
+      peerChip.replaceChildren(chatyyCrownSpan(), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
     }
     if (meChip) {
       meChip.classList.toggle("hidden", !(me && chatyyIsOwnerProfile(me)));
       meChip.style.direction = prefs.lang === "ar" ? "rtl" : "ltr";
-      meChip.replaceChildren(el("span", "oc-ico", "👑"), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
+      meChip.replaceChildren(chatyyCrownSpan(), el("span", "oc-txt", prefs.lang === "ar" ? "مالك التطبيق" : "APP OWNER"));
     }
   };
   try {
@@ -7891,7 +8117,7 @@ function contextItem(label, icon, action, danger = false) {
   const b = document.createElement("button");
   b.type = "button"; b.setAttribute("role", "menuitem");
   if (danger) b.classList.add("danger");
-  b.innerHTML = `<span aria-hidden="true">${icon}</span><span>${label}</span>`;
+  b.innerHTML = `<span class="ctx-ico" aria-hidden="true">${icon}</span><span>${label}</span>`;
   b.onclick = async () => { const m = contextMessage; closeMessageMenu(); if (m) await action(m); };
   return b;
 }
@@ -7902,16 +8128,16 @@ function openMessageMenu(m, wrap, x, y) {
   const isMine = m.sender === me.id;
   const ar = prefs.lang === "ar";
   contextMenu.append(
-    contextItem(ar ? "رد على الرسالة" : "Reply", "↩️", msg => setReply(msg)),
-    contextItem(ar ? "تفاعل" : "React", "😊", msg => { const w = document.querySelector(`[data-msgid="${msg.id}"]`); if (w) openReactionPicker(w, msg); }),
-    contextItem(ar ? "حفظ الرسالة" : "Save message", "🔖", msg => toggleSavedMessage(msg)),
-    contextItem(ar ? "تثبيت الرسالة" : "Pin message", "📌", msg => pinMessage(msg))
+    contextItem(ar ? "رد على الرسالة" : "Reply", chatyyIcon("reply"), msg => setReply(msg)),
+    contextItem(ar ? "تفاعل" : "React", chatyyIcon("emoji"), msg => { const w = document.querySelector(`[data-msgid="${msg.id}"]`); if (w) openReactionPicker(w, msg); }),
+    contextItem(ar ? "حفظ الرسالة" : "Save message", chatyyIcon("bookmark"), msg => toggleSavedMessage(msg)),
+    contextItem(ar ? "تثبيت الرسالة" : "Pin message", chatyyIcon("pin"), msg => pinMessage(msg))
   );
-  if (m.kind === "text") contextMenu.append(contextItem(ar ? "نسخ النص" : "Copy text", "📋", msg => { navigator.clipboard?.writeText(getCleanBody(msg.body)); showToast(t("copiedToast")); }));
-  if (isMine && m.kind === "text") contextMenu.append(contextItem(ar ? "تعديل الرسالة" : "Edit message", "✏️", msg => startEdit(msg)));
+  if (m.kind === "text") contextMenu.append(contextItem(ar ? "نسخ النص" : "Copy text", chatyyIcon("copy"), msg => { navigator.clipboard?.writeText(getCleanBody(msg.body)); showToast(t("copiedToast")); }));
+  if (isMine && m.kind === "text") contextMenu.append(contextItem(ar ? "تعديل الرسالة" : "Edit message", chatyyIcon("edit"), msg => startEdit(msg)));
   if (isMine) {
     const sep = document.createElement("div"); sep.className = "ctx-sep"; contextMenu.append(sep);
-    contextMenu.append(contextItem(ar ? "حذف الرسالة" : "Delete message", "🗑️", msg => deleteMessage(msg), true));
+    contextMenu.append(contextItem(ar ? "حذف الرسالة" : "Delete message", chatyyIcon("trash"), msg => deleteMessage(msg), true));
   }
   contextMenu.classList.remove("hidden");
   const margin = 10, w = 230, h = Math.min(contextMenu.scrollHeight || 280, window.innerHeight - 20);
@@ -8001,7 +8227,7 @@ function renderStickerGrid() {
     const b = document.createElement("button"); b.className = "sticker-choice"; b.type = "button"; b.title = item.name || "Sticker";
     const img = document.createElement("img"); img.className = "sticker-thumb"; img.alt = item.name || "Sticker"; const objectUrl = URL.createObjectURL(item.blob); img.src = objectUrl; img.onload = () => URL.revokeObjectURL(objectUrl); b.append(img);
     const del = document.createElement("button"); del.className = "sticker-delete"; del.type = "button"; del.textContent = "×"; del.title = stickerText("حذف الملصق من هذا الجهاز", "Remove sticker from this device");
-    del.onclick = async ev => { ev.stopPropagation(); if (!confirm(stickerText("حذف الملصق من مكتبتك؟", "Remove this sticker from your library?"))) return; await stickerDB("delete", item.id); await loadImportedStickers(); renderStickerPackTabs(); renderStickerGrid(); }; b.append(del);
+    del.onclick = async ev => { ev.stopPropagation(); if (!(await chatyyConfirmText(stickerText("حذف الملصق من مكتبتك؟", "Remove this sticker from your library?"), { ok: stickerText("حذف", "Remove"), danger: true }))) return; await stickerDB("delete", item.id); await loadImportedStickers(); renderStickerPackTabs(); renderStickerGrid(); }; b.append(del);
     b.onclick = async ev => { if (ev.target === del) return; if (!active) return showToast(stickerText("افتح محادثة أولاً", "Open a chat first")); b.disabled = true; try { const ext = item.ext || "webp"; const url = await upload(item.blob, ext, item.mime || "image/webp"); if (url) { await sendMsg({ kind: "image", media_url: url, body: "sticker" }); $("sticker-studio").classList.add("hidden"); } } finally { b.disabled = false; } };
     grid.append(b);
   });
@@ -8245,8 +8471,11 @@ function renderSavedMessages() {
     remove.type = "button";
     remove.title = t("removeSavedTitle");
     remove.innerHTML = `<svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2m3 0-1 14H6L5 6m4 4v6m6-6v6"/></svg>`;
-    remove.onclick = () => {
-      if (!window.confirm(prefs.lang === "ar" ? "هل تريد إزالة هذه الرسالة من المحفوظات؟" : "Remove this message from saved items?")) return;
+    remove.onclick = async () => {
+      if (!(await chatyyConfirmText(
+        prefs.lang === "ar" ? "هل تريد إزالة هذه الرسالة من المحفوظات؟" : "Remove this message from saved items?",
+        { title: prefs.lang === "ar" ? "إزالة من المحفوظات" : "Remove from saved", ok: prefs.lang === "ar" ? "إزالة" : "Remove" }
+      ))) return;
       const next = getSavedMessages().filter(entry => String(entry.id) !== String(item.id));
       safeWriteJSON(CHATYY_STORAGE.saved(me.id), next);
       renderSavedMessages();
@@ -15151,7 +15380,9 @@ function chatyySetMakerDrawMode(enabled) {
   const button = $("sticker-maker-draw");
   button.classList.toggle("active", chatyyMakerDrawEnabled);
   $("sticker-maker-canvas").classList.toggle("sticker-maker-drawing", chatyyMakerDrawEnabled);
-  button.textContent = chatyyMakerDrawEnabled ? "✓ الرسم يعمل" : "✏️ تشغيل الرسم";
+  const drawLbl = button.querySelector(".lbl");
+  const drawText = chatyyMakerDrawEnabled ? "الرسم يعمل" : "تشغيل الرسم";
+  if (drawLbl) drawLbl.textContent = drawText; else button.textContent = drawText;
 }
 
 function chatyyMakerPoint(event) {
@@ -15307,7 +15538,10 @@ async function chatyyRenamePack() {
 
 async function chatyyDeletePack() {
   if (!activeStickerPack || activeStickerPack === "__basic__") return showToast(chatyyStickerLang("اختر حزمة خاصة بك", "Choose one of your packs"));
-  if (!confirm(chatyyStickerLang("حذف الحزمة وكل ملصقاتها من هذا الجهاز؟", "Delete this pack and all its stickers from this device?"))) return;
+  if (!(await chatyyConfirmText(
+    chatyyStickerLang("حذف الحزمة وكل ملصقاتها من هذا الجهاز؟", "Delete this pack and all its stickers from this device?"),
+    { title: chatyyStickerLang("حذف الحزمة", "Delete pack"), ok: chatyyStickerLang("حذف", "Delete"), danger: true }
+  ))) return;
   const items = importedStickersCache.filter(item => item.pack === activeStickerPack);
   for (const item of items) await stickerDB("delete", item.id);
   const meta = chatyyStickerStorageRead(CHATYY_STICKER_PACKS_KEY, []).filter(item => item.name !== activeStickerPack);
@@ -15657,7 +15891,7 @@ const chatyyOriginalOpenMessageMenu = openMessageMenu;
 openMessageMenu = function (message, wrap, x, y) {
   chatyyOriginalOpenMessageMenu(message, wrap, x, y);
   if (!message || contextMenu.classList.contains("hidden")) return;
-  const forward = contextItem(chatyyStickerLang("إعادة توجيه", "Forward"), "➦", chatyyForwardMessage);
+  const forward = contextItem(chatyyStickerLang("إعادة توجيه", "Forward"), chatyyIcon("forward"), chatyyForwardMessage);
   contextMenu.insertBefore(forward, contextMenu.firstChild);
 };
 
@@ -16436,12 +16670,12 @@ openMessageMenu = function (message, wrap, x, y) {
   chatyyModerationOriginalOpenMessageMenu(message, wrap, x, y);
   if (!message || contextMenu.classList.contains("hidden")) return;
   if (message.sender !== me.id) {
-    const report = contextItem(chatyyModerationText("الإبلاغ عن الرسالة", "Report message"), "🚩", chatyyReportMessage);
+    const report = contextItem(chatyyModerationText("الإبلاغ عن الرسالة", "Report message"), chatyyIcon("flag"), chatyyReportMessage);
     contextMenu.append(report);
-    const block = contextItem(chatyyModerationText("حظر صاحب الرسالة", "Block sender"), "🚫", msg => chatyyBlockUser(msg.sender), true);
+    const block = contextItem(chatyyModerationText("حظر صاحب الرسالة", "Block sender"), chatyyIcon("block"), msg => chatyyBlockUser(msg.sender), true);
     contextMenu.append(block);
     if (chatyyIsAdmin) {
-      contextMenu.append(contextItem(chatyyModerationText("إيقاف حساب المرسل", "Ban sender"), "🛡️", msg => chatyyAdminBanUser(msg.sender), true));
+      contextMenu.append(contextItem(chatyyModerationText("إيقاف حساب المرسل", "Ban sender"), chatyyIcon("shield"), msg => chatyyAdminBanUser(msg.sender), true));
     }
   }
 };
@@ -16706,7 +16940,7 @@ function chatyyTusUpload(file, path, contentType, onProgress) {
       const token = sessionData?.session?.access_token;
       if (!token) throw new Error("No authenticated session is available for resumable upload.");
       const projectRef = new URL(SUPABASE_URL).hostname.split(".")[0];
-      const endpoint = `https://${projectRef}.storage.supabase.co/storage/v1/upload/resumable`;
+      const endpoint = `https://${projectRef}.supabase.co/storage/v1/upload/resumable`;
       const tusUpload = new window.tus.Upload(file, {
         endpoint,
         retryDelays: [0, 3000, 5000, 10000, 20000],
@@ -16768,8 +17002,18 @@ upload = async function (blob, ext, type, onProgress) {
     return chatyyUploadPublicUrl(path);
   } catch (error) {
     console.error("Chatyy file upload failed", error);
+    const rawMessage = String(error?.message || "Storage error");
+    window.__CHATYY_LAST_UPLOAD_ERROR__ = { message: rawMessage, status: error?.statusCode || null, path, mime: contentType, size: blob && blob.size, at: new Date().toISOString() };
+    console.warn("[chatyy media] upload failed", JSON.stringify(window.__CHATYY_LAST_UPLOAD_ERROR__));
     if (chatyyCancelUploadQueue) return null;
-    const message = String(error?.message || "").toLowerCase();
+    const message = rawMessage.toLowerCase();
+    console.warn("[chatyy media] upload error", JSON.stringify({ rawMessage, ext, size: blob && blob.size }));
+    if (message.includes("bucket not found") || message.includes("bucket does not exist")) {
+      showToast(prefs.lang === "ar"
+        ? "مجلد التخزين media مش موجود — شغّل ملف SQL رقم 1"
+        : "The media bucket does not exist - run SQL file 1");
+      return null;
+    }
     if (message.includes("mime") || message.includes("content type") || message.includes("not allowed")) {
       showToast(t("uploadPermissionsError"));
     } else if (message.includes("size") || message.includes("too large") || message.includes("payload")) {
@@ -16881,6 +17125,13 @@ async function chatyyQueueFiles(fileList, expectedType = "any") {
       ? `يمكن إرسال ${CHATYY_MAX_BATCH_FILES} ملفات كحد أقصى في المرة الواحدة.`
       : `You can send up to ${CHATYY_MAX_BATCH_FILES} files at a time.`);
   }
+  const tooBig = files.filter((f) => f.size > 50 * 1024 * 1024);
+  if (tooBig.length) {
+    showToast(prefs.lang === "ar"
+      ? "الملف أكبر من ٥٠ ميجا، وهو أقصى حجم على الخطة المجانية. قصّ الفيديو أو صوّره بجودة أقل."
+      : "That file is over 50 MB, the free plan maximum. Trim the video or record at a lower quality.");
+    if (tooBig.length === files.length) return;
+  }
   const queue = files.slice(0, CHATYY_MAX_BATCH_FILES);
   const targetId = String(active);
   chatyyUploadQueueRunning = true;
@@ -16909,7 +17160,8 @@ async function chatyyQueueFiles(fileList, expectedType = "any") {
       showToast(t("uploadBatchPartial"));
       chatyyUpdateUploadTray(t("uploadBatchPartial"), 100, `${sent}/${queue.length}`);
     } else if (failed) {
-      showToast(t("uploadFailed"));
+      const detail = (window.__CHATYY_LAST_UPLOAD_ERROR__ && window.__CHATYY_LAST_UPLOAD_ERROR__.message) || "";
+      showToast(detail ? `${t("uploadFailed")}: ${detail}` : t("uploadFailed"));
       chatyyUpdateUploadTray(t("uploadFailed"), 0, `${failed}/${queue.length}`);
     } else {
       showToast(sent > 1 ? t("uploadBatchComplete") : t("attachmentSent"));
@@ -17499,8 +17751,694 @@ window.chatyyHandleBack = function () {
 
 /* Re-apply the selected locale after all static translation keys are registered. */
 if (typeof applyLanguage === "function") applyLanguage(prefs.lang);
+
+/* ------------------------------------------------------------------
+   Chatyy media 1.3
+   - images no longer depend on the bucket being public (signed fallback)
+   - a failed image shows a retry tile instead of a broken sliver
+   - photos are downscaled on the device before upload
+   - view once photos (needs the two SQL files)
+   - in-app confirmation dialog instead of window.confirm
+   ------------------------------------------------------------------ */
+const chatyySignedCache = new Map();
+
+function chatyyMediaPathFromUrl(url) {
+  try {
+    const u = new URL(String(url || ""), location.href);
+    const m = u.pathname.match(/\/storage\/v1\/object\/(?:public|sign|authenticated)\/media\/(.+)$/);
+    if (!m) return null;
+    const p = decodeURIComponent(m[1]).replace(/^\/+/, "");
+    return p || null;
+  } catch (e) {
+    return null;
+  }
+}
+
+var chatyyMediaDiag = null;
+
+async function chatyySignedUrlTry(path, expires = 3600) {
+  if (!path) return { url: null, error: "no path" };
+  const hit = chatyySignedCache.get(path);
+  if (hit && hit.expires > Date.now() + 60000) return { url: hit.url, error: null };
+  try {
+    const { data, error } = await sb.storage.from("media").createSignedUrl(path, expires);
+    if (error || !data || !data.signedUrl) {
+      const msg = (error && (error.message || error.error || String(error))) || "empty signed url";
+      return { url: null, error: msg, status: (error && error.statusCode) || null };
+    }
+    chatyySignedCache.set(path, { url: data.signedUrl, expires: Date.now() + expires * 1000 });
+    return { url: data.signedUrl, error: null };
+  } catch (e) {
+    return { url: null, error: (e && (e.message || String(e))) || "sign threw", status: null };
+  }
+}
+
+async function chatyySignedUrlFor(path, expires = 3600) {
+  const r = await chatyySignedUrlTry(path, expires);
+  return r.url;
+}
+
+/* Asks the storage API about the media bucket itself, so the screen can say
+   "bucket not found" instead of a generic retry. */
+async function chatyyProbeMediaBucket() {
+  try {
+    const bucket = sb.storage.from("media");
+    if (typeof bucket.list !== "function") return { ok: null, error: "list unavailable" };
+    const { data, error } = await bucket.list("", { limit: 1 });
+    if (error) return { ok: false, error: (error.message || String(error)), status: error.statusCode || null };
+    return { ok: true, entries: (data || []).length };
+  } catch (e) {
+    return { ok: false, error: (e && (e.message || String(e))) || "list threw", status: null };
+  }
+}
+
+async function chatyyFetchStatus(url) {
+  if (!url) return { status: null, body: null };
+  try {
+    const r = await fetch(url, { method: "GET", cache: "no-store" });
+    let body = null;
+    if (!r.ok) { try { body = (await r.text()).slice(0, 200); } catch (e) { } }
+    return { status: r.status, body };
+  } catch (e) {
+    return { status: "network", body: (e && (e.message || String(e))) || "fetch failed" };
+  }
+}
+
+async function chatyyDiagImage(path, publicUrl) {
+  const d = { path: path || null, publicUrl: publicUrl || null, at: new Date().toISOString() };
+  const pub = await chatyyFetchStatus(publicUrl);
+  d.publicStatus = pub.status;
+  d.publicBody = pub.body;
+  const sign = await chatyySignedUrlTry(path, 600);
+  d.signed = !!sign.url;
+  d.signError = sign.error;
+  d.bucket = await chatyyProbeMediaBucket();
+  chatyyMediaDiag = d;
+  window.__CHATYY_MEDIA_DIAG__ = d;
+  try { console.warn("[chatyy media] image failed", JSON.stringify(d)); } catch (e) { }
+  return d;
+}
+
+/* One short sentence he can screenshot. */
+function chatyyMediaReason(d) {
+  const ar = prefs.lang === "ar";
+  const signErr = String((d && d.signError) || "").toLowerCase();
+  const bucketErr = String((d && d.bucket && d.bucket.error) || "").toLowerCase();
+  if (signErr.indexOf("bucket not found") >= 0 || bucketErr.indexOf("bucket not found") >= 0)
+    return ar ? "مجلد التخزين media مش موجود" : "the media bucket does not exist";
+  if (signErr.indexOf("object not found") >= 0 || d.publicStatus === 404)
+    return ar ? "الملف نفسه مش موجود في التخزين" : "the file is not in storage";
+  if (d.publicStatus === 403 && !d.signed)
+    return ar ? "الملف مقفول والصلاحيات مش مفتوحة" : "the file is locked and permissions are closed";
+  if (signErr && !d.signed)
+    return ar ? "التخزين رفض الطلب" : "storage refused the request";
+  if (d.publicStatus === 200 || d.signed)
+    return ar ? "الملف موجود على السيرفر بس المتصفح مش قادر يفتحه (صيغة الصورة)" : "the file is on the server but the browser cannot open it (image format)";
+  if (d.publicStatus === "network") return ar ? "مشكلة في الشبكة" : "network problem";
+  return ar ? "سبب غير معروف" : "unknown reason";
+}
+
+function chatyyShowDiagnostics(d) {
+  const ar = prefs.lang === "ar";
+  const old = document.querySelector(".chatyy-diag");
+  if (old) old.remove();
+  const data = d || {};
+  const lines = [
+    "path: " + (data.path || "-"),
+    "public: " + (data.publicStatus === undefined ? "-" : data.publicStatus) + (data.publicBody ? "  (" + String(data.publicBody).replace(/\s+/g, " ").slice(0, 90) + ")" : ""),
+    "signed: " + (data.signed ? "ok" : "failed") + (data.signError ? "  - " + data.signError : ""),
+    "bucket: " + (data.bucket ? (data.bucket.ok ? "exists (" + data.bucket.entries + " entries)" : "error - " + data.bucket.error) : "-"),
+    "at: " + (data.at || new Date().toISOString()),
+    "build: Chatyy 1.3"
+  ];
+  const wrap = document.createElement("div");
+  wrap.className = "chatyy-diag";
+  const box = document.createElement("div");
+  box.className = "chatyy-diag-box";
+  const title = document.createElement("div");
+  title.className = "chatyy-diag-title";
+  title.textContent = ar ? "تفاصيل مشكلة الصورة" : "Image problem details";
+  const pre = document.createElement("pre");
+  pre.className = "chatyy-diag-pre";
+  pre.textContent = lines.join("\n");
+  const actions = document.createElement("div");
+  actions.className = "chatyy-diag-actions";
+  const copy = document.createElement("button");
+  copy.type = "button"; copy.className = "btn alt";
+  copy.textContent = ar ? "نسخ" : "Copy";
+  copy.onclick = () => {
+    try { navigator.clipboard.writeText(pre.textContent); showToast(ar ? "تم النسخ" : "Copied"); }
+    catch (e) { showToast(ar ? "مش قادر أنسخ" : "Could not copy"); }
+  };
+  const close = document.createElement("button");
+  close.type = "button"; close.className = "btn";
+  close.textContent = ar ? "إغلاق" : "Close";
+  close.onclick = () => wrap.remove();
+  actions.append(copy, close);
+  box.append(title, pre, actions);
+  wrap.append(box);
+  wrap.onclick = (e) => { if (e.target === wrap) wrap.remove(); };
+  document.body.append(wrap);
+}
+
+function chatyyMarkImageFailed(img, reason, info) {
+  if (!img) return null;
+  if (!img.dataset.chatyySrc) img.dataset.chatyySrc = img.getAttribute("src") || "";
+  img.dataset.chatyyFailed = "1";
+  img.classList.add("chatyy-img-failed");
+  img.removeAttribute("src");
+  const ar = prefs.lang === "ar";
+  let note = img.nextElementSibling && img.nextElementSibling.classList.contains("chatyy-img-note") ? img.nextElementSibling : null;
+  if (!note) {
+    note = el("span", "chatyy-img-note");
+    img.after(note);
+  }
+  note.replaceChildren();
+  const text = reason
+    ? (ar ? "الصورة مش ظاهرة: " + reason : "Image did not load: " + reason)
+    : (ar ? "الصورة مش ظاهرة — بجاري التشخيص..." : "Image did not load — checking...");
+  const retry = el("span", "note-retry", text + " · " + (ar ? "إعادة المحاولة" : "retry"));
+  retry.onclick = () => {
+    const original = img.dataset.chatyySrc || "";
+    const path = chatyyMediaPathFromUrl(original);
+    if (path) chatyySignedCache.delete(path);
+    img.classList.remove("chatyy-img-failed");
+    img.dataset.chatyyFailed = "";
+    img.dataset.chatyyRetried = "";
+    if (note.parentNode) note.remove();
+    img.src = original;
+  };
+  const details = el("span", "note-details", ar ? "التفاصيل" : "details");
+  details.onclick = (e) => {
+    e.stopPropagation();
+    chatyyShowDiagnostics(chatyyMediaDiag || { path: chatyyMediaPathFromUrl(img.dataset.chatyySrc || "") });
+  };
+  note.append(retry);
+  /* The exact failing URL and status, small and copyable: one screenshot names the cause. */
+  const failingUrl = (info && info.url) || img.dataset.chatyySrc || "";
+  if (failingUrl) {
+    const line = el("span", "note-url");
+    const status = info && info.status !== undefined && info.status !== null ? "HTTP " + info.status + " · " : "";
+    line.textContent = status + failingUrl;
+    line.title = prefs.lang === "ar" ? "اضغط للنسخ" : "Tap to copy";
+    line.onclick = (e) => {
+      e.stopPropagation();
+      try {
+        navigator.clipboard.writeText((info && info.status ? "HTTP " + info.status + " " : "") + failingUrl);
+        showToast(prefs.lang === "ar" ? "تم نسخ الرابط" : "Link copied");
+      } catch (err) { }
+    };
+    note.append(line);
+  }
+  note.append(details);
+  return note;
+}
+
+async function chatyyRepairImage(img) {
+  if (!img) return;
+  if (!img.dataset.chatyySrc) img.dataset.chatyySrc = img.getAttribute("src") || "";
+  if (img.dataset.chatyyFailed === "1") return;
+  if (img.dataset.chatyyRetried !== "1") {
+    img.dataset.chatyyRetried = "1";
+    const path = chatyyMediaPathFromUrl(img.dataset.chatyySrc);
+    if (path) {
+      const signed = await chatyySignedUrlFor(path);
+      if (signed) {
+        img.src = signed;
+        return;
+      }
+    }
+  }
+  const path = chatyyMediaPathFromUrl(img.dataset.chatyySrc);
+  chatyyMarkImageFailed(img, null);
+  const diag = await chatyyDiagImage(path, img.dataset.chatyySrc);
+  chatyyMarkImageFailed(img, chatyyMediaReason(diag), { url: diag.publicUrl || img.dataset.chatyySrc, status: diag.publicStatus });
+}
+
+document.getElementById("msgs").addEventListener("error", (ev) => {
+  const t = ev.target;
+  if (t && t.tagName === "IMG") chatyyRepairImage(t);
+}, true);
+
+/* ---- every photo is re-encoded on the device before upload ----
+   Phone galleries hand over HEIC; Chrome cannot draw HEIC. So we decode with
+   whatever the platform offers and always upload a JPEG we produced ourselves,
+   with the extension and content type matching those bytes. */
+async function chatyyDecodeToBitmap(blob) {
+  try {
+    return await createImageBitmap(blob, { imageOrientation: "from-image" });
+  } catch (e) { }
+  try {
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.src = url;
+    if (img.decode) await img.decode();
+    else await new Promise((res, rej) => { img.onload = res; img.onerror = rej; });
+    const bmp = await createImageBitmap(img);
+    URL.revokeObjectURL(url);
+    return bmp;
+  } catch (e) {
+    return null;
+  }
+}
+
+async function chatyyReencodeImage(blob, maxEdge = 1600, quality = 0.82) {
+  if (!blob || !blob.size) return null;
+  const bmp = await chatyyDecodeToBitmap(blob);
+  if (!bmp) return null;
+  const w0 = bmp.width || 0, h0 = bmp.height || 0;
+  if (!w0 || !h0) return null;
+  const scale = Math.min(1, maxEdge / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * scale));
+  const h = Math.max(1, Math.round(h0 * scale));
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.drawImage(bmp, 0, 0, w, h);
+  try { if (bmp.close) bmp.close(); } catch (e) { }
+  const out = await new Promise((res) => canvas.toBlob((b) => res(b), "image/jpeg", quality));
+  if (!out || !out.size) return null;
+  return { blob: out, ext: "jpg", type: "image/jpeg", width: w, height: h };
+}
+
+function chatyyLooksHeic(blob, type) {
+  const kind = String(type || (blob && blob.type) || "").toLowerCase();
+  const name = String((blob && blob.name) || "").toLowerCase();
+  return /heic|heif/.test(kind) || /\.(heic|heif)$/.test(name);
+}
+
+const chatyyUploadBeforeDownscale = upload;
+upload = async function (blob, ext, type, onProgress) {
+  try {
+    const kind = String(type || (blob && blob.type) || "").toLowerCase();
+    /* Only convert what the browser cannot show, or a photo big enough to be
+       slow to upload. PNG, WebP and GIF keep their bytes so stickers keep alpha. */
+    const cannotShow = /heic|heif|tiff|tif|bmp/.test(kind);
+    const heavyPhoto = /^image\/jpe?g$/.test(kind) && blob && blob.size > 900 * 1024;
+    if (blob && kind.startsWith("image/") && !/svg|gif|webp|png/i.test(kind) && (cannotShow || heavyPhoto)) {
+      const re = await chatyyReencodeImage(blob);
+      if (re) {
+        blob = re.blob;
+        ext = re.ext;
+        type = re.type;
+      } else {
+        const heic = chatyyLooksHeic(blob, kind);
+        console.warn("[chatyy media] image could not be decoded", kind, blob && blob.size);
+        showToast(heic
+          ? (prefs.lang === "ar"
+            ? "الصورة بصيغة HEIC والمتصفح مش قادر يحوّلها. من إعدادات الكاميرا اختار JPEG، أو حوّل الصورة الأول."
+            : "This is a HEIC photo and the browser cannot convert it. Set the camera to JPEG, or convert the photo first.")
+          : (prefs.lang === "ar" ? "الصورة مش قابلة للقراءة، جرّب صورة تانية." : "This image could not be read. Try another photo."));
+        return null;
+      }
+    }
+  } catch (e) {
+    console.warn("Chatyy could not re-encode the image; uploading the original.", e);
+  }
+  return chatyyUploadBeforeDownscale(blob, ext, type, onProgress);
+};
+
+/* ---- in-app confirmation dialog (window.confirm is unreliable in the APK) ---- */
+function chatyyConfirm(opts) {
+  const options = opts || {};
+  return new Promise((resolve) => {
+    const overlay = el("div", "modal-overlay chatyy-confirm");
+    const box = el("div", "modal-box chatyy-confirm-box");
+    const title = el("h3", "", options.title || (prefs.lang === "ar" ? "تأكيد" : "Confirm"));
+    const text = el("p", "", options.text || "");
+    const row = el("div", "row");
+    const ok = el("button", "btn" + (options.danger ? " danger" : ""), options.ok || (prefs.lang === "ar" ? "تأكيد" : "Confirm"));
+    const cancel = el("button", "btn alt", options.cancel || (prefs.lang === "ar" ? "إلغاء" : "Cancel"));
+    ok.type = "button";
+    cancel.type = "button";
+    let settled = false;
+    const close = (value) => {
+      if (settled) return;
+      settled = true;
+      document.removeEventListener("keydown", onKey, true);
+      overlay.remove();
+      resolve(value);
+    };
+    const onKey = (event) => {
+      if (event.key === "Escape") close(false);
+      if (event.key === "Enter") close(true);
+    };
+    ok.onclick = () => close(true);
+    cancel.onclick = () => close(false);
+    overlay.onclick = (event) => { if (event.target === overlay) close(false); };
+    document.addEventListener("keydown", onKey, true);
+    row.append(ok, cancel);
+    box.append(title, text, row);
+    overlay.append(box);
+    document.body.append(overlay);
+    setTimeout(() => cancel.focus(), 30);
+  });
+}
+
+function chatyyConfirmText(text, opts) {
+  const extra = opts || {};
+  return chatyyConfirm({
+    title: extra.title || (prefs.lang === "ar" ? "تأكيد" : "Confirm"),
+    text: text,
+    ok: extra.ok || (prefs.lang === "ar" ? "تأكيد" : "Confirm"),
+    cancel: extra.cancel || (prefs.lang === "ar" ? "إلغاء" : "Cancel"),
+    danger: !!extra.danger
+  });
+}
+
+/* ---- view once ---- */
+let chatyyViewOnceArmed = false;
+
+function chatyyIsViewOnce(message) {
+  if (!message) return false;
+  return message.view_once === true || String(message.view_once) === "true";
+}
+
+function chatyySetViewOnceArmed(on) {
+  chatyyViewOnceArmed = !!on;
+  const button = document.getElementById("chatyy-viewonce-toggle");
+  if (!button) return;
+  button.classList.toggle("on", chatyyViewOnceArmed);
+  button.setAttribute("aria-pressed", chatyyViewOnceArmed ? "true" : "false");
+  const label = button.querySelector(".vo-label");
+  if (label) {
+    label.textContent = chatyyViewOnceArmed
+      ? (prefs.lang === "ar" ? "تُفتح مرة واحدة ✓" : "View once ✓")
+      : (prefs.lang === "ar" ? "عرض لمرة واحدة" : "View once");
+  }
+}
+
+const chatyyPreviewBeforeViewOnce = previewImageFile;
+previewImageFile = function (file) {
+  chatyySetViewOnceArmed(false);
+  return chatyyPreviewBeforeViewOnce(file);
+};
+
+function chatyyViewOnceTile(message, isMe) {
+  const opened = !!message.opened_at;
+  const tile = el("button", "chatyy-vo-tile" + (opened ? " opened" : ""));
+  tile.type = "button";
+  const voIco = el("span", "vo-ico"); voIco.innerHTML = chatyyIcon(opened ? "unlock" : "viewonce"); tile.append(voIco);
+  const isText = message.kind === "text";
+  tile.append(el("span", "vo-text", opened
+    ? (prefs.lang === "ar" ? "تم فتحها" : "Opened")
+    : (prefs.lang === "ar"
+      ? (isText ? "رسالة تُفتح مرة واحدة" : "صورة تُفتح مرة واحدة")
+      : (isText ? "One-time message" : "View once photo"))));
+  if (opened) {
+    tile.disabled = true;
+    return tile;
+  }
+  if (isMe) {
+    /* The sender's copy can never be opened: opening burns it for the receiver.
+       So the tile stays tappable and explains itself instead of going dead. */
+    tile.append(el("span", "vo-hint", prefs.lang === "ar" ? "تُفتح عند المستلم فقط" : "Opens for the receiver only"));
+    tile.onclick = () => showToast(prefs.lang === "ar"
+      ? "الصورة دي هتتفتح مرة واحدة عند المستلم، وبعدها تختفي من عندكم الاتنين."
+      : "This photo opens once for the receiver, then disappears for both of you.");
+    return tile;
+  }
+  tile.onclick = () => chatyyOpenViewOnce(message, tile);
+  return tile;
+}
+
+async function chatyyOpenViewOnce(message, tile) {
+  if (!message || message._voBusy) return;
+  message._voBusy = true;
+  if (tile) tile.disabled = true;
+  try {
+    const openedRes = await chatyyRpcOnce("chatyy_open_once", "chatyy_open_view_once", String(message.id));
+    if (!openedRes.ok) {
+      showToast(prefs.lang === "ar"
+        ? "خاصية الرسائل مرة واحدة محتاجة تشغيل ملف SQL بتاع السيرفر الأول."
+        : "One-time messages need the server SQL to be run first.");
+      if (tile) tile.disabled = false;
+      return;
+    }
+    const data = openedRes.data;
+    const path = typeof data === "string" ? data : (data && (data.path || data.media_path)) || null;
+    if (data && typeof data === "object" && data.kind === "text") {
+      chatyyShowOnceText(data);
+      setTimeout(async () => {
+        await chatyyRpcOnce("chatyy_burn_once", "chatyy_burn_view_once", String(message.id));
+        chatyyDropLocalOnce(message.id);
+        chatyyDropLocalOnce(message.id);
+      }, 4000);
+      return;
+    }
+    const signed = await chatyySignedUrlFor(path, 120);
+    if (!signed) {
+      showToast(prefs.lang === "ar" ? "الصورة مش متاحة" : "The photo is not available");
+      if (tile) tile.disabled = false;
+      return;
+    }
+    message.opened_at = new Date().toISOString();
+    message.media_url = null;
+    openLightbox(signed);
+    renderMsgs();
+    setTimeout(async () => {
+      try {
+        await chatyyRpcOnce("chatyy_burn_once", "chatyy_burn_view_once", String(message.id));
+        chatyyDropLocalOnce(message.id);
+      } catch (e) {
+        console.warn("Chatyy could not burn the view once photo", e);
+      }
+      if (path) chatyySignedCache.delete(path);
+    }, 4000);
+  } finally {
+    message._voBusy = false;
+  }
+}
+
+async function chatyySendViewOncePhoto(publicUrl) {
+  const path = chatyyMediaPathFromUrl(publicUrl);
+  if (!path) {
+    await sendMsg({ kind: "image", media_url: publicUrl });
+    return;
+  }
+  const inserted = await chatyyInsertAttachmentMessage(active, {
+    kind: "image",
+    body: "",
+    media_url: null,
+    media_path: path,
+    view_once: true
+  });
+  if (inserted) return;
+  showToast(prefs.lang === "ar"
+    ? "شغّل ملف الـ SQL بتاع العرض لمرة واحدة. الصورة هتتبعت عادية المرة دي."
+    : "Run the view-once SQL file. Sending this one as a normal photo.");
+  await sendMsg({ kind: "image", media_url: publicUrl });
+}
+
+function chatyyPhotoExt(file) {
+  const fromName = chatyyFileExtension(file);
+  if (fromName !== "bin") return fromName;
+  const type = String((file && file.type) || "").toLowerCase();
+  if (type === "image/png") return "png";
+  if (type === "image/webp") return "webp";
+  if (type === "image/gif") return "gif";
+  return "jpg";
+}
+
+/* the photo preview now sends through the same queue, with progress and view once */
+$("psend").onclick = async () => {
+  const file = pendingImg;
+  if (!file) return;
+  const viewOnce = !!chatyyViewOnceArmed;
+  const label = prefs.lang === "ar" ? "جارٍ رفع الصورة" : "Uploading photo";
+  $("psend").disabled = true;
+  chatyyUpdateUploadTray(label, 0, "", true);
+  const url = await upload(file, chatyyPhotoExt(file), file.type || "image/jpeg", (percent) => {
+    chatyyUpdateUploadTray(label, percent, "", true);
+  });
+  if (url) {
+    const reach = await chatyyFetchStatus(url);
+    if (reach.status !== 200) {
+      /* Not readable at the public URL. If a signed URL still works the file is
+         there and only private, so the send is fine; otherwise stop here and say why. */
+      const diag = await chatyyDiagImage(chatyyMediaPathFromUrl(url), url);
+      if (!diag.signed) {
+        console.warn("[chatyy media] uploaded file is not reachable", JSON.stringify(diag));
+        showToast((prefs.lang === "ar" ? "الملف اترفع بس مش متاح: " : "Uploaded but not reachable: ") + diag.publicStatus);
+        chatyyShowDiagnostics(diag);
+        $("psend").disabled = false;
+        chatyyUpdateUploadTray(label, 100, "", false);
+        return;
+      }
+    }
+  }
+  $("psend").disabled = false;
+  $("modal").classList.add("hidden");
+  pendingImg = null;
+  chatyySetViewOnceArmed(false);
+  chatyyUpdateUploadTray(label, 100, "", false);
+  if (!url) return;
+  if (viewOnce) await chatyySendViewOncePhoto(url);
+  else sendMsg({ kind: "image", media_url: url });
+};
+
+const chatyyViewOnceToggleButton = document.getElementById("chatyy-viewonce-toggle");
+if (chatyyViewOnceToggleButton) {
+  chatyyViewOnceToggleButton.onclick = () => chatyySetViewOnceArmed(!chatyyViewOnceArmed);
+}
+chatyySetViewOnceArmed(false);
+
+/* keep the preview button label in the current language */
+document.querySelectorAll(".chatyy-viewonce-toggle .vo-label").forEach((node) => {
+  node.textContent = prefs.lang === "ar" ? "عرض لمرة واحدة" : "View once";
+});
+
+/* ===================== one-time messages (client) =====================
+   Needs the server SQL. Every call degrades to a clear message if the
+   functions are not there yet. */
+
+async function chatyyRpcOnce(primary, fallback, id) {
+  const names = fallback ? [primary, fallback] : [primary];
+  let lastError = null;
+  for (const name of names) {
+    try {
+      const res = await sb.rpc(name, { p_message_id: String(id) });
+      if (res && !res.error) return { ok: true, data: res.data, fn: name };
+      lastError = res && res.error;
+    } catch (e) {
+      lastError = e;
+    }
+  }
+  console.warn("[chatyy once] rpc unavailable", primary, lastError && (lastError.message || lastError));
+  return { ok: false, error: lastError };
+}
+
+function chatyyDropLocalOnce(id) {
+  const i = all.findIndex((m) => String(m.id) === String(id));
+  if (i !== -1) all.splice(i, 1);
+  renderList();
+  if (active) renderMsgs();
+}
+
+function chatyyShowOnceText(data) {
+  const box = el("div", "modal-overlay chatyy-once-view");
+  const card = el("div", "modal-box chatyy-once-card");
+  card.append(el("h3", "", prefs.lang === "ar" ? "رسالة تُفتح مرة واحدة" : "One-time message"));
+  const body = el("p", "chatyy-once-body", data.body || "");
+  body.style.direction = "auto";
+  card.append(body);
+  const ok = el("button", "btn", prefs.lang === "ar" ? "تمام، امسحها" : "OK, delete it");
+  ok.type = "button";
+  ok.onclick = () => box.remove();
+  const row = el("div", "row");
+  row.append(ok);
+  card.append(row);
+  box.append(card);
+  box.onclick = (e) => { if (e.target === box) box.remove(); };
+  document.body.append(box);
+}
+
+async function chatyySendOnceText(text) {
+  if (!active || !me || !text) return false;
+  const row = {
+    sender: me.id,
+    receiver: active,
+    kind: "text",
+    body: text,
+    media_url: null,
+    view_once: true,
+    created_at: new Date().toISOString()
+  };
+  const { data, error } = await sb.from("messages").insert(row).select().single();
+  if (error) {
+    showToast(prefs.lang === "ar"
+      ? "تعذر إرسال الرسالة مرة واحدة. تأكد إن ملف SQL بتاع السيرفر اتشغل."
+      : "Could not send the one-time message. Make sure the server SQL was run.");
+    return false;
+  }
+  all.push(data);
+  renderList();
+  renderMsgs();
+  return true;
+}
+
+/* the other phone hears the delete and drops the message too */
+(function chatyyListenOnceDeletes() {
+  if (!sb || !sb.channel) return;
+  const channel = sb.channel("chatyy-once-deletes");
+  channel.on("postgres_changes", { event: "DELETE", schema: "public", table: "messages" }, (payload) => {
+    const id = payload && payload.old && payload.old.id;
+    if (id) chatyyDropLocalOnce(id);
+  });
+  channel.subscribe();
+})();
+
+/* ===================== Chatyy 1.3 UI icons =====================
+   Controls are drawn UI. Emoji stays only where it is content
+   (meme text, the emoji keyboard, the reaction picker, sticker art). */
+var CHATYY_ICONS_CACHE = null;
+function chatyyIconTable() {
+  if (CHATYY_ICONS_CACHE) return CHATYY_ICONS_CACHE;
+  CHATYY_ICONS_CACHE = {
+  camera: '<path d="M14 4h-4l-2 3H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-4z"/><circle cx="12" cy="13" r="3.5"/>',
+  photos: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.6"/><path d="m21 16.5-5.2-5.2-4.8 4.8-2.6-2.6L3 18.1"/>',
+  file: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/>',
+  video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10.5 9 4.5 3-4.5 3z"/>',
+  location: '<path d="M12 21s7-5.2 7-11a7 7 0 1 0-14 0c0 5.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+  emoji: '<circle cx="12" cy="12" r="9.5"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/>',
+  sticker: '<path d="M20 13V5a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h7"/><path d="M14 21v-5a2 2 0 0 1 2-2h5"/><path d="M8 9h8M8 13h4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  scissors: '<circle cx="6" cy="6" r="2.5"/><circle cx="6" cy="18" r="2.5"/><path d="M8.2 7.6 20 16M20 8 8.2 16.4"/>',
+  reply: '<path d="M10 9V5l-7 7 7 7v-4.2c6 0 9.2 2 11 6.2 0-7.2-4.2-12-11-12z"/>',
+  forward: '<path d="M14 9V5l7 7-7 7v-4.2c-6 0-9.2 2-11 6.2 0-7.2 4.2-12 11-12z"/>',
+  bookmark: '<path d="M6.5 3h11a1 1 0 0 1 1 1v17l-6.5-4-6.5 4V4a1 1 0 0 1 1-1z"/>',
+  pin: '<path d="M9 3h6l-1 6 3.5 3.5H6.5L10 9 9 3z"/><path d="M12 12.5V21"/>',
+  copy: '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M15 5.5H6.5a2 2 0 0 0-2 2V16"/>',
+  edit: '<path d="M4 20h4L20 8l-4-4L4 16v4z"/><path d="m14 6 4 4"/>',
+  trash: '<path d="M4 7h16"/><path d="M9.5 7V4h5v3"/><path d="m6.5 7 1 13h9l1-13"/><path d="M10.5 11v5.5M13.5 11v5.5"/>',
+  flag: '<path d="M6 21V4"/><path d="M6 5.2h9.5l-1.4 3.6 1.4 3.6H6z"/>',
+  block: '<circle cx="12" cy="12" r="8.5"/><path d="m6.2 6.2 11.6 11.6"/>',
+  shield: '<path d="M12 3l7 3v6c0 4.6-3 7.8-7 9-4-1.2-7-4.4-7-9V6l7-3z"/><path d="m9.4 12 1.9 1.9 3.5-3.6"/>',
+  sparkles: '<path d="M11 4l1.7 4.3L17 10l-4.3 1.7L11 16l-1.7-4.3L5 10l4.3-1.7L11 4z"/><path d="M18.4 15.4l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7.7-1.8z"/>',
+  film: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M8 5v14M16 5v14"/>',
+  unlock: '<rect x="4.5" y="11" width="15" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 7.6-1.7"/>',
+  viewonce: '<circle cx="12" cy="12" r="9.5" stroke-dasharray="3 2.6"/><path d="M10.2 9.2 12.4 8v8"/>',
+  once: '<circle cx="12" cy="12" r="9.2"/><path d="M10.6 8.6 13 7.2v9.6"/>',
+  install: '<rect x="4" y="3.5" width="16" height="17" rx="2.5"/><path d="M12 8.5v6M9 11.8l3 3 3-3"/>',
+  gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.2v2.2M12 18.6v2.2M4.8 12H2.6M21.4 12h-2.2M6.9 6.9 5.3 5.3M18.7 18.7l-1.6-1.6M17.1 6.9l1.6-1.6M5.3 18.7l1.6-1.6"/>',
+  wand: '<path d="M15 4l1.2 2.8L19 8l-2.8 1.2L15 12l-1.2-2.8L11 8l2.8-1.2z"/><path d="M4 20 14.5 9.5"/>',
+  undo: '<path d="M4 9h9a5.5 5.5 0 0 1 0 11H8"/><path d="m8 5-4 4 4 4"/>',
+  download: '<path d="M12 3.5v10.5M7.5 9.8 12 14.3l4.5-4.5"/><path d="M4.5 17.5v1.8a1.7 1.7 0 0 0 1.7 1.7h11.6a1.7 1.7 0 0 0 1.7-1.7v-1.8"/>',
+  crown: '<path d="M3 8.5 7.5 12 12 5.5 16.5 12 21 8.5 19 19H5L3 8.5z"/>'
+};
+  return CHATYY_ICONS_CACHE;
+}
+
+function chatyyIcon(name) {
+  var body = chatyyIconTable()[name];
+  if (!body) return "";
+  return '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + body + "</svg>";
+}
+
+function chatyyPaintIcons(root) {
+  (root || document).querySelectorAll("[data-ico]").forEach(function (node) {
+    var name = node.getAttribute("data-ico");
+    if (!name || node.getAttribute("data-ico-done") === name) return;
+    node.innerHTML = chatyyIcon(name);
+    node.setAttribute("data-ico-done", name);
+  });
+}
+
+/* The owner mark is its own chip: drawn crown + label, never an emoji glyph. */
+function chatyyCrownSpan() {
+  var s = document.createElement("span");
+  s.className = "oc-ico";
+  s.setAttribute("aria-hidden", "true");
+  s.innerHTML = chatyyIcon("crown");
+  return s;
+}
+
+chatyyPaintIcons();
+
   </script>
- <a id="dl-pill" href="./chatyy-1.2.apk" download style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:2147483000;display:inline-flex;align-items:center;gap:6px;background:#00a884;color:#fff;padding:9px 16px;border-radius:999px;font:700 14px/1 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;text-decoration:none;box-shadow:0 3px 10px rgba(0,0,0,.28)">&#8681; حمّل التطبيق</a>
+ <button aria-label="تحميل Chatyy" id="dl-pill" title="تحميل Chatyy" type="button" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:2147483000;display:inline-flex;align-items:center;gap:8px;background:#00a884;color:#fff;padding:10px 18px;border:0;border-radius:999px;font:700 14px/1 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer"><svg aria-hidden="true" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M12 3.2v10.6M7.4 9.6 12 14.2l4.6-4.6"/><path d="M4.6 17.2v2a1.8 1.8 0 0 0 1.8 1.8h11.2a1.8 1.8 0 0 0 1.8-1.8v-2"/></svg><span>تحميل</span></button>
+<div aria-label="تحميل Chatyy" aria-modal="true" class="hidden" id="dl-sheet" role="dialog"><div class="dl-sheet-card"><div class="dl-sheet-title">تحميل Chatyy</div><a class="dl-sheet-item" download="Chatyy-1.3.1.apk" href="./chatyy-1.3.7.apk"><span data-ico="download"></span><span class="dl-sheet-txt"><b>تحميل التطبيق (APK)</b><small>ينزّل ملف التطبيق وتثبته على الموبايل</small></span></a><button class="dl-sheet-item" id="dl-install-app" type="button"><span data-ico="install"></span><span class="dl-sheet-txt"><b>تثبيت كتطبيق من المتصفح</b><small>يفتح Chatyy من الشاشة الرئيسية بدون تحميل</small></span></button><button class="dl-sheet-cancel" id="dl-sheet-close" type="button">إلغاء</button></div></div>
 <script>
 (function(){
   var pill=document.getElementById('dl-pill'),app=document.getElementById('app');
@@ -17512,6 +18450,27 @@ if (typeof applyLanguage === "function") applyLanguage(prefs.lang);
   sync();
   if(app && window.MutationObserver){new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style']});}
   setTimeout(sync,300);setTimeout(sync,1200);
+  var sheet=document.getElementById('dl-sheet');
+  var deferredInstall=null;
+  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
+  function openSheet(){ if(sheet){sheet.classList.remove('hidden'); chatyyPaintIcons(sheet);} }
+  function closeSheet(){ if(sheet) sheet.classList.add('hidden'); }
+  if(pill) pill.addEventListener('click', openSheet);
+  var closeBtn=document.getElementById('dl-sheet-close');
+  if(closeBtn) closeBtn.addEventListener('click', closeSheet);
+  if(sheet) sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
+  var installBtn=document.getElementById('dl-install-app');
+  if(installBtn) installBtn.addEventListener('click', async function(){
+    if(!deferredInstall && typeof deferredPrompt!=='undefined' && deferredPrompt) deferredInstall=deferredPrompt;
+    if(deferredInstall){
+      try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch(e){}
+      deferredInstall=null; closeSheet(); return;
+    }
+    closeSheet();
+    showToast(prefs.lang==='ar'
+      ? 'من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'
+      : 'In the browser menu choose "Install app" or "Add to Home screen".');
+  });
 })();
 </script>
 </body>
