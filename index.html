@@ -341,20 +341,6 @@ svg {
   width: 20px;
   height: 20px;
 }
-#install-pwa-btn {
-  background: var(--accent);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 600;
-  padding: 5px 12px;
-  border-radius: 20px;
-  gap: 5px;
-  box-shadow: 0 2px 8px rgba(0,168,132,0.3);
-}
-#install-pwa-btn svg {
-  width: 14px;
-  height: 14px;
-}
 .icon {
   width: 36px;
   height: 36px;
@@ -1102,25 +1088,6 @@ svg {
   opacity: 0.8;
   pointer-events: none;
   z-index: 5;
-}
-.chatyy-dl {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  background: var(--accent, #00a884);
-  color: #04241d;
-  font-weight: 800;
-  font-size: 12.5px;
-  padding: 7px 13px;
-  border-radius: 999px;
-  text-decoration: none;
-  line-height: 1;
-  box-shadow: 0 4px 14px rgba(0, 168, 132, .28);
-}
-.chatyy-dl:hover { filter: brightness(1.07); }
-@media (max-width: 430px) {
-  .chatyy-dl { font-size: 11.5px; padding: 6px 10px; }
 }
 .chatyy-side-credit {
   padding: 9px 14px 11px;
@@ -4041,34 +4008,33 @@ mark.chatyy-hit {
 .owner-chip .oc-ico svg { width: 12px; height: 12px; }
 #chat-context-menu button .ctx-ico { display: inline-flex; align-items: center; justify-content: center; }
 #chat-context-menu button .ctx-ico svg { width: 17px; height: 17px; }
-#chatyy-dl { display: none !important; }
-#install-pwa-btn { display: none !important; }
-#dl-sheet {
-  position: fixed; inset: 0; z-index: 2147483001;
-  display: flex; align-items: flex-end; justify-content: center;
-  background: rgba(11, 20, 26, 0.45);
+.chatyy-menu-wrap { position: relative; display: inline-flex; }
+#chatyy-menu-btn { display: none; }
+.chatyy-tri svg { width: 15px; height: 15px; fill: currentColor; stroke: none; }
+#chatyy-menu {
+  position: absolute; top: calc(100% + 6px); inset-inline-end: 0; z-index: 2147483000;
+  min-width: 188px; padding: 6px; display: flex; flex-direction: column; gap: 2px;
+  background: var(--panel); color: var(--text);
+  border: 1px solid var(--line, rgba(134,150,160,.25)); border-radius: 14px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.28);
 }
-#dl-sheet.hidden { display: none; }
-.dl-sheet-card {
-  width: min(440px, 100%); background: var(--panel); color: var(--text);
-  border-radius: 18px 18px 0 0; padding: 16px 14px calc(16px + env(safe-area-inset-bottom));
-  display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+#chatyy-menu.hidden { display: none; }
+#chatyy-menu a, #chatyy-menu button {
+  display: flex; align-items: center; gap: 10px; width: 100%;
+  padding: 11px 12px; border: 0; border-radius: 10px; background: transparent;
+  color: var(--text); font: 700 14px/1.2 inherit; text-align: start;
+  cursor: pointer; text-decoration: none;
 }
-.dl-sheet-title { font-weight: 700; font-size: 16px; padding: 0 4px 2px; }
-.dl-sheet-item {
-  display: flex; align-items: center; gap: 12px; width: 100%;
-  padding: 13px 12px; border: 1px solid var(--line, rgba(134,150,160,.25));
-  border-radius: 14px; background: var(--bg); color: var(--text);
-  text-align: start; font: inherit; cursor: pointer; text-decoration: none;
+#chatyy-menu a:hover, #chatyy-menu button:hover { background: var(--bg); }
+
+/* 1.3.9b: the hidden message toolbar was still taking layout width and made the chat pane scroll sideways on phones */
+@media (max-width: 768px) {
+  #msgs { overflow-x: hidden; }
+  .msg-actions { display: none; }
+  .msg-wrap.actions-open .msg-actions { display: flex; }
 }
-.dl-sheet-item svg { width: 22px; height: 22px; flex: none; color: var(--accent); }
-.dl-sheet-txt { display: flex; flex-direction: column; gap: 3px; }
-.dl-sheet-txt b { font-size: 14.5px; }
-.dl-sheet-txt small { font-size: 11.5px; color: var(--muted); }
-.dl-sheet-cancel {
-  border: 0; background: transparent; color: var(--muted);
-  font: 700 14px/1 inherit; padding: 12px; cursor: pointer;
-}
+.item .pin-mark{display:inline-flex;vertical-align:middle;margin-inline-end:4px;color:var(--accent)}
+.item .pin-mark svg{width:13px;height:13px;fill:currentColor;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
 </style>
  </head>
  <body>
@@ -4140,7 +4106,7 @@ mark.chatyy-hit {
     </div>
    </div>
    <div class="chatyy-credit">© Mohamed.A.F</div>
-   <div class="chatyy-version">Chatyy 1.3.7</div>
+   <div class="chatyy-version">Chatyy 1.4.1</div>
   </div>
   <!-- Main App -->
   <div class="hidden" id="app">
@@ -4156,21 +4122,19 @@ mark.chatyy-hit {
        Chatyy
       </span>
      </div>
-     <a class="chatyy-dl" href="./chatyy-1.3.7.apk" download="Chatyy-1.3.1.apk" id="chatyy-dl">حمّل التطبيق</a>
-     <div style="display:flex;align-items:center;gap:6px">
-      <button class="hidden" id="install-pwa-btn">
-       <svg viewbox="0 0 24 24">
-        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4">
-        </path>
-        <polyline points="7 10 12 15 17 10">
-        </polyline>
-        <line x1="12" x2="12" y1="15" y2="3">
-        </line>
-       </svg>
-       <span data-i18n="installBtn">
-        تثبيت
-       </span>
-      </button>
+     <div style="display:flex;align-items:center;gap:6px;position:relative">
+      <div class="chatyy-menu-wrap">
+       <button aria-expanded="false" aria-haspopup="true" aria-label="قائمة التحميل" class="icon brand-tool chatyy-tri" id="chatyy-menu-btn" title="قائمة التحميل" type="button">
+        <svg aria-hidden="true" viewbox="0 0 24 24">
+         <path d="M5.2 9h13.6L12 17.2z">
+         </path>
+        </svg>
+       </button>
+       <div class="hidden" id="chatyy-menu" role="menu">
+        <a download="chatyy-1.4.1.apk" href="./chatyy-1.4.1.apk" role="menuitem">تحميل APK</a>
+        <button id="chatyy-menu-install" role="menuitem" type="button">تثبيت الموقع</button>
+       </div>
+      </div>
       <button aria-label="بحث في كل المحادثات" class="icon brand-tool" data-i18n-aria="globalSearchTitle" data-i18n-title="globalSearchTitle" id="global-search-open" title="بحث في كل المحادثات">
        <svg viewbox="0 0 24 24">
         <circle cx="11" cy="11" r="7">
@@ -4468,7 +4432,7 @@ mark.chatyy-hit {
     </div>
     <div id="list">
     </div>
-    <div class="chatyy-side-credit">© Mohamed.A.F · Chatyy 1.3.7</div>
+    <div class="chatyy-side-credit">© Mohamed.A.F · Chatyy 1.4.1</div>
    </aside>
    <main id="chat">
     <div class="hidden" data-i18n="dropZone" id="drop-zone">
@@ -6118,15 +6082,7 @@ let deferredPrompt;
 window.addEventListener("beforeinstallprompt", (e) => {
   e.preventDefault();
   deferredPrompt = e;
-  $("install-pwa-btn").classList.remove("hidden");
 });
-$("install-pwa-btn").onclick = async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  const { outcome } = await deferredPrompt.userChoice;
-  if (outcome === "accepted") $("install-pwa-btn").classList.add("hidden");
-  deferredPrompt = null;
-};
 
 /* ---------- SVG Icons ---------- */
 const ICONS = {
@@ -7515,6 +7471,16 @@ $("msgs").addEventListener("pointerdown", e => {
   heldMessage = wrap;
   messageHoldTimer = setTimeout(() => {
     wrap.classList.add("actions-open");
+    const bar = wrap.querySelector(".msg-actions");
+    if (bar) {
+      bar.style.transform = "";
+      const r = bar.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      let dx = 0;
+      if (r.left < 6) dx = 6 - r.left;
+      else if (r.right > vw - 6) dx = vw - 6 - r.right;
+      if (dx) bar.style.transform = "translateX(" + Math.round(dx) + "px)";
+    }
     if (navigator.vibrate) navigator.vibrate(10);
   }, 480);
 }, { passive: true });
@@ -16734,6 +16700,66 @@ document.addEventListener("pointerdown", event => {
   clearTimeout(chatyyPeerHoldTimer); chatyyPeerHoldTarget = null;
 }, { passive: true }));
 
+/* ---------- Pin up to three chats (per user, localStorage) ---------- */
+const CHATYY_PIN_MAX = 3;
+const chatyyPinKey = () => "chatyy_pinned_" + (me ? me.id : "");
+const CHATYY_PIN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M12 14v7"/></svg>';
+function chatyyGetPinned() {
+  if (!me) return [];
+  const v = safeReadJSON(chatyyPinKey(), []);
+  return Array.isArray(v) ? v.map(String).slice(0, CHATYY_PIN_MAX) : [];
+}
+function chatyyTogglePin(peerId) {
+  if (!me || !peerId) return;
+  const id = String(peerId);
+  const pins = chatyyGetPinned();
+  const ar = prefs.lang === "ar";
+  if (pins.includes(id)) {
+    safeWriteJSON(chatyyPinKey(), pins.filter(x => x !== id));
+    showToast(ar ? "تم إلغاء تثبيت المحادثة" : "Chat unpinned");
+  } else {
+    if (pins.length >= CHATYY_PIN_MAX) {
+      showToast(ar ? "ينفع تثبّت 3 محادثات بس. الغي تثبيت واحدة الأول" : "You can pin up to 3 chats. Unpin one first");
+      return;
+    }
+    pins.push(id);
+    safeWriteJSON(chatyyPinKey(), pins);
+    showToast(ar ? "تم تثبيت المحادثة" : "Chat pinned");
+  }
+  renderList();
+}
+const chatyyOrigRenderListPin = renderList;
+renderList = function () {
+  chatyyOrigRenderListPin();
+  const pins = chatyyGetPinned();
+  if (!pins.length) return;
+  const list = $("list");
+  const items = [...list.querySelectorAll(":scope > .item")];
+  const pinned = pins.map(id => items.find(i => i.dataset.peerid === id)).filter(Boolean);
+  pinned.slice().reverse().forEach(it => list.prepend(it));
+  pinned.forEach(it => {
+    const mark = el("span", "pin-mark");
+    mark.title = prefs.lang === "ar" ? "مثبتة" : "Pinned";
+    mark.innerHTML = CHATYY_PIN_SVG;
+    const t = it.querySelector(".top-row .t");
+    if (t) t.prepend(mark);
+  });
+};
+const chatyyOrigOpenPeerMenuPin = chatyyOpenPeerMenu;
+chatyyOpenPeerMenu = function (peerId, x, y) {
+  chatyyOrigOpenPeerMenuPin(peerId, x, y);
+  const id = String(peerId || "");
+  if (!id || contextMenu.classList.contains("hidden")) return;
+  const isPinned = chatyyGetPinned().includes(id);
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("role", "menuitem");
+  const ic = el("span", "ctx-ico"); ic.innerHTML = CHATYY_PIN_SVG;
+  const lb = el("span", "", isPinned ? (prefs.lang === "ar" ? "إلغاء التثبيت" : "Unpin") : (prefs.lang === "ar" ? "تثبيت" : "Pin"));
+  b.append(ic, lb);
+  b.onclick = () => { closeMessageMenu(); chatyyTogglePin(id); };
+  contextMenu.prepend(b);
+};
+
 /* Live camera capture: no file-picker fallback, so the camera button never opens files. */
 let chatyyCameraStream = null;
 let chatyyCameraFacing = "environment";
@@ -18437,40 +18463,42 @@ function chatyyCrownSpan() {
 chatyyPaintIcons();
 
   </script>
- <button aria-label="تحميل Chatyy" id="dl-pill" title="تحميل Chatyy" type="button" style="position:fixed;top:calc(14px + env(safe-area-inset-top));right:calc(14px + env(safe-area-inset-right));z-index:2147483000;display:inline-flex;align-items:center;gap:8px;background:#00a884;color:#fff;padding:10px 18px;border:0;border-radius:999px;font:700 14px/1 system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;box-shadow:0 3px 10px rgba(0,0,0,.28);cursor:pointer"><svg aria-hidden="true" style="width:20px;height:20px;stroke:#fff;fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round" viewBox="0 0 24 24"><path d="M12 3.2v10.6M7.4 9.6 12 14.2l4.6-4.6"/><path d="M4.6 17.2v2a1.8 1.8 0 0 0 1.8 1.8h11.2a1.8 1.8 0 0 0 1.8-1.8v-2"/></svg><span>تحميل</span></button>
-<div aria-label="تحميل Chatyy" aria-modal="true" class="hidden" id="dl-sheet" role="dialog"><div class="dl-sheet-card"><div class="dl-sheet-title">تحميل Chatyy</div><a class="dl-sheet-item" download="Chatyy-1.3.1.apk" href="./chatyy-1.3.7.apk"><span data-ico="download"></span><span class="dl-sheet-txt"><b>تحميل التطبيق (APK)</b><small>ينزّل ملف التطبيق وتثبته على الموبايل</small></span></a><button class="dl-sheet-item" id="dl-install-app" type="button"><span data-ico="install"></span><span class="dl-sheet-txt"><b>تثبيت كتطبيق من المتصفح</b><small>يفتح Chatyy من الشاشة الرئيسية بدون تحميل</small></span></button><button class="dl-sheet-cancel" id="dl-sheet-close" type="button">إلغاء</button></div></div>
-<script>
+ <script>
 (function(){
-  var pill=document.getElementById('dl-pill'),app=document.getElementById('app');
+  var btn=document.getElementById('chatyy-menu-btn');
+  var menu=document.getElementById('chatyy-menu');
+  var app=document.getElementById('app');
+  if(!btn||!menu) return;
+  var inApk = !!window.AndroidBridge;
+  function open(){ menu.classList.remove('hidden'); btn.setAttribute('aria-expanded','true'); }
+  function close(){ menu.classList.add('hidden'); btn.setAttribute('aria-expanded','false'); }
   function sync(){
-    if(!pill)return;
     var signedIn = app && !app.classList.contains('hidden') && getComputedStyle(app).display!=='none';
-    pill.style.display = signedIn ? 'none' : 'inline-flex';
+    btn.style.display = (!inApk && signedIn) ? 'inline-flex' : 'none';
+    if(!signedIn) close();
   }
-  sync();
-  if(app && window.MutationObserver){new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style']});}
-  setTimeout(sync,300);setTimeout(sync,1200);
-  var sheet=document.getElementById('dl-sheet');
+  btn.addEventListener('click', function(e){ e.stopPropagation(); if(menu.classList.contains('hidden')) open(); else close(); });
+  document.addEventListener('click', function(e){ if(!menu.classList.contains('hidden') && e.target!==btn && !menu.contains(e.target)) close(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+  if(app && window.MutationObserver){ new MutationObserver(sync).observe(app,{attributes:true,attributeFilter:['class','style']}); }
+  sync(); setTimeout(sync,300); setTimeout(sync,1200);
   var deferredInstall=null;
-  window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e;});
-  function openSheet(){ if(sheet){sheet.classList.remove('hidden'); chatyyPaintIcons(sheet);} }
-  function closeSheet(){ if(sheet) sheet.classList.add('hidden'); }
-  if(pill) pill.addEventListener('click', openSheet);
-  var closeBtn=document.getElementById('dl-sheet-close');
-  if(closeBtn) closeBtn.addEventListener('click', closeSheet);
-  if(sheet) sheet.addEventListener('click', function(e){ if(e.target===sheet) closeSheet(); });
-  var installBtn=document.getElementById('dl-install-app');
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall=e; });
+  var installBtn=document.getElementById('chatyy-menu-install');
   if(installBtn) installBtn.addEventListener('click', async function(){
     if(!deferredInstall && typeof deferredPrompt!=='undefined' && deferredPrompt) deferredInstall=deferredPrompt;
     if(deferredInstall){
       try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch(e){}
-      deferredInstall=null; closeSheet(); return;
+      deferredInstall=null; close(); return;
     }
-    closeSheet();
-    showToast(prefs.lang==='ar'
+    close();
+    var ar = (typeof prefs!=='undefined' && prefs && prefs.lang==='ar');
+    showToast(ar
       ? 'من قائمة المتصفح اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».'
       : 'In the browser menu choose "Install app" or "Add to Home screen".');
   });
+  var dl=menu.querySelector('a[download]');
+  if(dl) dl.addEventListener('click', function(){ close(); });
 })();
 </script>
 </body>
